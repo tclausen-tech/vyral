@@ -1,0 +1,17 @@
+{
+  "name": "uoow-publisher",
+  "version": "1.0.0",
+  "description": "VYRAL: gerador de cards, notícias capturadas com IA, pesquisa na internet e publicação pela Publer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node server.js --check",
+    "test": "node tests/unit.js",
+    "simular": "node -e \"process.env.PUBLISH_MODE='mock';require('./server.js')\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

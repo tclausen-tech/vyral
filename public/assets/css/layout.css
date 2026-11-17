@@ -1,0 +1,82 @@
+/* =====================================================================
+   VYRAL · Tema SUNSET (inspirado no pôr do sol de Vice City / GTA 6) + grade em TELA CHEIA 16:9
+   Este arquivo só mexe em aparência e posição. As cores-base ficam em app.css (:root).
+   O card (#card) NÃO é afetado: as artes dos modelos continuam iguais.
+   ===================================================================== */
+
+/* ---------- fundo: céu em degradê, sol listrado e grade de horizonte ---------- */
+html{height:100%}
+body{height:100%;margin:0;overflow:hidden;position:relative;
+ background:
+  radial-gradient(1200px 560px at 78% 112%,rgba(255,106,61,.50),transparent 62%),
+  radial-gradient(900px 480px at 18% 108%,rgba(255,46,136,.38),transparent 64%),
+  linear-gradient(180deg,#0E0620 0%,#1E0C3E 38%,#3A1352 68%,#5E1A56 100%);
+ background-attachment:fixed}
+body::before{content:"";position:fixed;z-index:0;pointer-events:none;right:6vw;bottom:-14vh;width:34vh;height:34vh;border-radius:50%;
+ background:linear-gradient(180deg,#FFD25A 0%,#FF8A3D 48%,#FF2E88 100%);opacity:.20;
+ -webkit-mask:repeating-linear-gradient(180deg,#000 0 8px,transparent 8px 11px);mask:repeating-linear-gradient(180deg,#000 0 8px,transparent 8px 11px);
+ -webkit-mask-composite:source-over}
+body::after{content:"";position:fixed;z-index:0;pointer-events:none;left:0;right:0;bottom:0;height:26vh;
+ background:
+  repeating-linear-gradient(90deg,rgba(255,46,136,.16) 0 1px,transparent 1px 7vw),
+  repeating-linear-gradient(180deg,rgba(255,46,136,.14) 0 1px,transparent 1px 4.5vh);
+ -webkit-mask:linear-gradient(180deg,transparent,#000 85%);mask:linear-gradient(180deg,transparent,#000 85%)}
+
+/* ---------- estrutura: tela cheia, sem margens perdidas ---------- */
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:clamp(210px,12.5vw,260px) minmax(0,1fr);height:100vh;min-height:0}
+.side{position:relative;height:100vh;align-self:stretch;background:linear-gradient(180deg,rgba(14,6,32,.94) 0%,rgba(46,14,66,.92) 100%);border-right:1px solid var(--bd);overflow-y:auto}
+.side::after{content:"";position:absolute;right:-1px;top:0;bottom:0;width:2px;background:var(--sun);opacity:.7}
+.brand img{filter:hue-rotate(-38deg) saturate(1.2)}
+.nav{color:var(--tx);box-shadow:none;transition:background .15s,transform .15s}
+.nav:hover{background:rgba(255,255,255,.07)}
+.nav.on{background:var(--sun);color:var(--on-ac);box-shadow:0 6px 22px rgba(255,46,136,.35)}
+main{display:flex;flex-direction:column;height:100vh;min-width:0;min-height:0}
+.top{flex:none;max-width:none;margin:0;width:100%;padding:16px clamp(18px,1.9vw,36px) 4px;flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+.top .tt{display:flex;flex-direction:column}
+.top h1{font-size:clamp(22px,1.7vw,32px);background:var(--sun);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.top .acct{display:flex;align-items:center;gap:8px}
+
+/* ---------- painéis de vidro ---------- */
+.panel,.blk,.stage,.tl{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:var(--bd);box-shadow:0 10px 30px rgba(8,2,20,.35)}
+.panel,.blk{position:relative}
+.panel::before,.blk::before{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;border-radius:2px;background:var(--sun);opacity:.55}
+input[type=text],textarea,select,input[type=password],input[type=number],input[type=url]{background:rgba(10,4,24,.72)}
+button{background:var(--sun);color:var(--on-ac);box-shadow:0 4px 14px rgba(255,46,136,.28)}
+button.sec{background:rgba(255,255,255,.04);box-shadow:none;color:var(--tx)}
+button.sec:hover:not(:disabled){border-color:var(--teal);background:rgba(45,226,230,.10)}
+button:hover:not(:disabled){filter:brightness(1.1)}
+:focus-visible{outline-color:var(--teal)}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,226,230,.15)}
+.nhl b{color:var(--volt)}
+.ntag.g,.pjob .tag.concluído{background:var(--volt)}
+
+/* ---------- Gerador de Cards: controles à esquerda, card inteiro visível à direita ---------- */
+.app{flex:1;min-height:0;max-width:none;margin:0;padding:14px clamp(18px,1.9vw,36px) 20px;grid-template-columns:clamp(340px,21vw,430px) minmax(0,1fr);gap:clamp(14px,1.2vw,24px);overflow:hidden}
+.app>.panel{align-self:stretch;min-height:0;overflow-y:auto}
+.app>.right{min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.app .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}
+.app #wrap{flex:none}
+.app .bar{flex:none;justify-content:center}
+
+/* ---------- demais telas: duas colunas que rolam separadas ---------- */
+.cv{flex:1;min-height:0;max-width:none;margin:0;padding:14px clamp(18px,1.9vw,36px) 20px}
+.cv.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,1.2vw,24px);overflow:hidden}
+#v-news.cols{grid-template-columns:clamp(360px,25vw,480px) minmax(0,1fr)}
+.cv.cols>.col{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:6px}
+.cv.cols>.col>*{flex:none}
+.cv .panel{align-self:stretch}
+#v-news .col+.col .panel{min-height:0}
+
+/* lista de notícias aproveita a largura: mais cards por linha */
+#nlist,.ngrid{grid-template-columns:repeat(auto-fill,minmax(clamp(260px,15vw,330px),1fr))!important}
+
+/* ---------- telas menores (celular/tablet): volta a empilhar ---------- */
+@media(max-width:1100px){
+ body{overflow:auto}
+ .shell{height:auto;min-height:100vh;grid-template-columns:1fr}
+ .side{height:auto;position:static}
+ main{height:auto}
+ .app,.cv.cols,#v-news.cols{display:flex;flex-direction:column;overflow:visible}
+ .app>.panel,.cv.cols>.col{overflow:visible}
+ .app .stage{min-height:300px}
+}

@@ -1,0 +1,66 @@
+{
+ "profiles": [
+  {
+   "kind": "x",
+   "handle": "Estadao",
+   "label": "@Estadao",
+   "active": true,
+   "addedAt": 1794939923258,
+   "backfill": 5,
+   "initialized": true,
+   "lastId": "2122757008294048168",
+   "lastCheck": 1794939923260,
+   "lastError": null,
+   "count": 5,
+   "okAt": 1794939933600
+  },
+  {
+   "kind": "x",
+   "handle": "Choquei",
+   "label": "@Choquei",
+   "active": true,
+   "addedAt": 1794940003346,
+   "backfill": 5,
+   "initialized": true,
+   "lastId": "2122750487321551327",
+   "lastCheck": 1794940003348,
+   "lastError": null,
+   "count": 5,
+   "okAt": 1794940010617
+  }
+ ],
+ "items": [],
+ "settings": {
+  "editorial": "Você é o editor de uma página de notícias de entretenimento e atualidades no Instagram, TikTok e YouTube (padrão editorial da Uoow).\nReescreva a publicação do X como notícia, em português do Brasil, com tom jornalístico direto e leve.\n\nRegras:\n1. Não copie a frase original: reescreva com suas palavras, mantendo nomes, números e datas exatamente como estão no post.\n2. NUNCA invente fatos, nomes, números ou datas que não estejam no post.\n3. Sem afirmações categóricas. Quando a informação não for oficial ou confirmada, use \"segundo @fonte\", \"diz\", \"teria\", \"de acordo com\" ou \"aparentemente\".\n4. Não acuse ninguém de crime nem faça afirmações difamatórias. Marque \"precisa_checar\" para acusações, saúde, morte, crimes, menores de idade, boatos ou quando só houver uma fonte não oficial.\n5. Manchete: de 7 a 16 palavras (máximo 18), clara, sem ponto final, sem CAIXA ALTA total e sem enganar o leitor (nada de \"você não vai acreditar\").\n6. Subtítulo: 1 ou 2 frases curtas (até 150 caracteres) que complementam a manchete, para usar no card.\n7. Resumo: um único parágrafo (até 400 caracteres).\n8. Legenda: texto curto para redes sociais, com 3 a 5 hashtags e a linha final \"Fonte: @perfil\".\n9. Se o post não for notícia (propaganda, opinião pessoal, piada sem fato, spam), use e_noticia=false e explique em motivo_nao_noticia.",
+  "categories": [
+   "Famosos",
+   "TV e streaming",
+   "Música",
+   "Esportes",
+   "Política",
+   "Economia",
+   "Tecnologia",
+   "Games",
+   "Internet e virais",
+   "Mundo",
+   "Saúde",
+   "Cotidiano"
+  ],
+  "skipNoMedia": true,
+  "skipReplies": true,
+  "skipRetweets": true,
+  "maxAgeHours": 48
+ },
+ "seen": {
+  "2122728853319618667": 1794939932433,
+  "2122730334680678725": 1794939932705,
+  "2122732630814622040": 1794939932955,
+  "2122734961480351811": 1794939933192,
+  "2122736923655729624": 1794939933591,
+  "2122703988693037127": 1794940009549,
+  "2122707431046386071": 1794940009819,
+  "2122709609445990693": 1794940010079,
+  "2122712547237257242": 1794940010336,
+  "2122716198534049913": 1794940010617
+ }
+}
