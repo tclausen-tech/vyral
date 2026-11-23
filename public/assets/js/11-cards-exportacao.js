@@ -95,7 +95,7 @@ async function exportVideoRec(){
   await done;
   const mp4=(rec.mimeType||mime||'').startsWith('video/mp4');
   save(new Blob(chunks,{type:mp4?'video/mp4':'video/webm'}),mp4?'mp4':'webm');
-  st(mp4?'Vídeo MP4 exportado, com áudio.':'Este navegador não grava MP4, então o vídeo saiu em WebM, com áudio. Use Chrome, Edge ou Safari para MP4.');
+  st((mp4?'Vídeo MP4 exportado, com áudio.':'Este navegador não grava MP4, então o vídeo saiu em WebM, com áudio. Use Chrome, Edge ou Safari para MP4.')+' Atenção: vídeo GRAVADO pelo navegador toca só em tempo real (não dá para pular). Para sair com avanço/volta e sem buffering, o servidor precisa ter ffmpeg.');
  }catch(e){st('Erro: '+e.message)}
  finally{document.body.classList.remove('exporting');vids.forEach(o=>{o.s.el.pause();o.s.el.loop=true;if(o.s.gain)o.s.gain.gain.value=1});busy=false;EXP.on=false;setBtns(false);drawAll()}
 }
@@ -141,16 +141,24 @@ async function exportVideoFast(){
  save(await f.blob(),'mp4');st('Vídeo MP4 montado no servidor (sem gravação) e exportado, com áudio.');
 }
 // botão principal: tenta o modo rápido; se o servidor não tiver ffmpeg ou der erro, cai na gravação em tempo real
+// aviso fixo embaixo do botão de vídeo: mostra qual modo está valendo e, se caiu na gravação, o motivo
+function fxHint(t,bad){const e=$('fxhint');if(!e)return;e.textContent=t;e.style.color=bad?'var(--pulso)':'var(--mut)'}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function exportVideo(){
  if(busy)return;
  const bx=boxes();if(!S.some((s,n)=>s.video&&bx[n])){st('Adicione pelo menos um vídeo em uma das fotos.');return}
  if(await ffAvailable()){
-  busy=true;EXP.on=true;setBtns(true);const pg=PUBGO;
-  try{await exportVideoFast();return}
-  catch(e){PUBGO=pg;st('Montagem no servidor falhou ('+e.message+'). Vou gravar pelo navegador…')}
+  busy=true;EXP.on=true;setBtns(true);const pg=PUBGO;let why='';
+  try{await exportVideoFast();fxHint('Exportação rápida pelo servidor (sem gravar): funcionando.');return}
+  catch(e){PUBGO=pg;why=e.message}
   finally{busy=false;EXP.on=false;setBtns(false);try{drawAll()}catch{}}
+  fxHint('A montagem no servidor falhou: '+why+'. Usando a gravação pelo navegador (pode engasgar).',true);
+  st('Montagem no servidor falhou: '+why+'. Vou gravar pelo navegador…');await sleep(3500);
+ }else{
+  fxHint('O servidor não tem ffmpeg (ou ele não respondeu), então o vídeo é GRAVADO pelo navegador e pode engasgar. Para a exportação rápida, o servidor precisa do ffmpeg (Docker).',true);
+  st('Servidor sem ffmpeg: vou gravar pelo navegador (pode engasgar).');await sleep(2500);
  }
  return exportVideoRec();
 }
 $('dl').onclick=$('dl2').onclick=()=>{PUBGO=false;exportImage()};$('dv').onclick=$('dv2').onclick=()=>{PUBGO=false;exportVideo()};
-
+ffAvailable().then(ok=>fxHint(ok?'Exportação rápida pelo servidor (sem gravar): disponível.':'O servidor não tem ffmpeg: o vídeo será GRAVADO pelo navegador e pode engasgar.',!ok));
