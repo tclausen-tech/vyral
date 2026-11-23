@@ -11,8 +11,32 @@ const srv = http.createServer((req, res) => {
   Object.assign(process.env, { AI_PROVIDER: 'custom', AI_BASE_URL: 'http://127.0.0.1:' + srv.address().port, AI_API_KEY: 'x', AI_MODEL: 'principal', AI_FALLBACK_MODELS: 'reserva' });
   const ai = require('../lib/ai');
   const a = await ai.chatJSON({ system: 's', user: 'u' });
-  assert.strictEqual(a.model, 'reserva'); assert.ok(a.data.ok);
+  assert.strictEqual(a.model, 'custom:reserva'); assert.ok(a.data.ok);
   const n1 = calls.length; const b = await ai.chatJSON({ system: 's', user: 'u' });
-  assert.strictEqual(b.model, 'reserva'); assert.strictEqual(calls.length - n1, 1, 'segunda chamada deve ir direto ao reserva');
-  console.log('  ok  ia: 503 no principal usa o modelo reserva (' + calls.join(',') + ')'); srv.close();
+  assert.strictEqual(b.model, 'custom:reserva'); assert.strictEqual(calls.length - n1, 1, 'segunda chamada deve ir direto ao reserva');
+  console.log('  ok  ia: 503 no principal usa o modelo reserva (' + calls.join(',') + ')'); srv.close(); part2();
 });
+
+// Groq (rápido) primeiro; se falhar, cai para o provedor principal
+function part2() {
+const srv2 = http.createServer((req, res) => {
+  let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => {
+    const m = JSON.parse(b).model, mode = srv2.mode;
+    if (mode === 'down') { res.statusCode = 503; return res.end('{"error":"x"}'); }
+    res.end(JSON.stringify({ choices: [{ message: { content: '{"de":"' + m + '"}' } }] }));
+  });
+}).listen(0, async () => {
+  const port = srv2.address().port;
+  Object.assign(process.env, { AI_PROVIDER: 'custom', AI_BASE_URL: 'http://127.0.0.1:' + port + '/principal', AI_API_KEY: 'x', AI_MODEL: 'gem', AI_FALLBACK_MODELS: '', GROQ_API_KEY: 'g', GROQ_BASE_URL: 'http://127.0.0.1:' + port + '/groq' });
+  delete require.cache[require.resolve('../lib/ai')]; const ai = require('../lib/ai');
+  srv2.mode = 'ok'; let r = await ai.chatJSON({ system: 's', user: 'u' });
+  assert.ok(/^groq:/.test(r.model), 'usa o Groq primeiro: ' + r.model);
+  srv2.mode = 'down'; delete require.cache[require.resolve('../lib/ai')]; const ai2 = require('../lib/ai');
+  srv2.mode = 'ok-after'; // groq cai, principal responde
+  const orig = srv2.listeners('request')[0]; srv2.removeAllListeners('request');
+  srv2.on('request', (req, res) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { if (req.url.startsWith('/groq')) { res.statusCode = 503; return res.end('{}'); } res.end(JSON.stringify({ choices: [{ message: { content: '{"ok":1}' } }] })); }); });
+  r = await ai2.chatJSON({ system: 's', user: 'u' });
+  assert.ok(/^custom:gem$/.test(r.model), 'cai para o principal: ' + r.model);
+  console.log('  ok  ia: Groq primeiro e Gemini/principal como reserva'); srv2.close();
+});
+}

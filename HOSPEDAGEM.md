@@ -50,3 +50,6 @@ Envie os arquivos novos por cima (**não apague `.env` nem `DATA_DIR`**) e reini
 2. Na Railway, em **Variables**, coloque as chaves do `.env` (não precisa do arquivo `.env`). Mínimo: `APP_PASSWORD`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`.
 3. Em **Settings > Volumes**, crie um volume montado em `/data` e defina a variável `DATA_DIR=/data`. Sem isso, as notícias, o login e a chave da Publer somem a cada deploy.
 4. Em **Settings > Networking**, gere o domínio público. A Railway define a porta sozinha (`PORT`).
+
+## IA rápida com reserva (Groq + Gemini)
+No Railway, em **Variables**, adicione `GROQ_API_KEY` (chave grátis em console.groq.com). Mantenha o Gemini como está. A reescrita passa a usar o Groq primeiro e, se ele estiver fora ou limitado, cai sozinha para o Gemini (e para os modelos reserva dele). A pesquisa na internet continua usando o Gemini. Para desligar: `AI_FAST=off`.
