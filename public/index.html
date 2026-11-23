@@ -31,7 +31,8 @@
   <option value="m4">UOOW Azul Escuro</option>
   <option value="m5">UOOW Vertical (9:16, 1080 × 1920)</option>
   <option value="m7">UOOW Rosa Neon 1.1 – GTA6 (1080 × 1080)</option>
-  <option value="m6">Foco Mercado – colunista (1080 × 1350)</option></select></div>
+  <option value="m6">Foco Mercado – colunista (1080 × 1350)</option>
+  <option value="m8">Clean – foto + título + etiqueta (1080 × 1350)</option></select></div>
  <div id="catw"><label>Categoria</label><input type="text" id="cat" value="CURIOSOS?"></div>
 
  <div id="absw" style="display:none;flex-direction:column;gap:10px">
@@ -47,6 +48,13 @@
    <button type="button" class="sec" id="fmr">Voltar à foto padrão</button>
   </div>
   <div><label>Site do rodapé</label><input type="text" id="fmsite" value="FocoMercado.com.br"></div>
+ </div>
+ <div id="c8w" style="display:none;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:10px">
+  <label style="font-weight:700">Modelo Clean</label>
+  <div class="hint" style="margin:0">A etiqueta com contorno usa o campo <b>Categoria</b>. Se tiver um ponto (ex.: BEEMEDIA.app), a parte depois do ponto fica em peso normal.</div>
+  <div><label>Cor do contorno da etiqueta</label><input type="color" id="c8col" value="#ff6200" style="width:100%;height:36px;padding:2px"></div>
+  <div><label>Logo (opcional, canto superior esquerdo)</label><input type="file" id="c8logo" accept="image/*"></div>
+  <button type="button" class="sec" id="c8lr" style="display:none">Remover logo</button>
  </div>
  <div id="lg12w" style="display:none;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:10px">
   <label style="font-weight:700">Logotipo redondo (bolinha)</label>
@@ -109,6 +117,11 @@
    <img class="sx s6 fmav" id="fmav" alt="">
    <div class="sx s6 fmname"></div>
    <div class="sx s6 fmcat"></div>
+  <div class="sx s8 c8gr"></div>
+  <img class="sx s8 c8logo" id="c8img" alt="">
+  <div class="sx s8 c8tt"><span class="vttl"></span></div>
+  <div class="sx s8 c8box"></div>
+  <div class="sx s8 c8lab"><b></b><i></i></div>
   </div>
  </div></div></div>
  <div id="tls"></div>
@@ -228,6 +241,7 @@
 <script src="/assets/js/11-cards-exportacao.js"></script>
 <script src="/assets/js/12-modelo-foco-mercado.js"></script>
 <script src="/assets/js/13-modelo-rosa-neon.js"></script>
+<script src="/assets/js/14-modelo-clean.js"></script>
 <script src="/assets/js/20-midia-melhorar-imagem.js"></script>
 <script src="/assets/js/21-midia-corte-video.js"></script>
 <script src="/assets/js/22-midia-pb.js"></script>
