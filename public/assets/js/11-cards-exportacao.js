@@ -102,7 +102,8 @@ async function exportVideoRec(){
 
 /* ---------- exportação RÁPIDA: o servidor monta o MP4 (ffmpeg), sem gravar em tempo real ---------- */
 let FFOK=null;
-async function ffAvailable(){if(FFOK!==null)return FFOK;try{FFOK=!!(await PJ('/api/status')).ffmpeg}catch{FFOK=false}return FFOK}
+let FFWHY='';
+async function ffAvailable(){if(FFOK===true)return true;try{const j=await PJ('/api/status');FFOK=!!j.ffmpeg;FFWHY=j.ffmpeg?'':(j.ffmpegWhy||'')+(j.ffmpegPath?' [caminho: '+j.ffmpegPath+']':'')}catch(e){FFOK=false;FFWHY='não consegui consultar o servidor ('+e.message+')'}return FFOK}
 const toPng=c=>new Promise(r=>c.toBlob(r,'image/png'));
 async function upBlob(bl,t){const r=await fetch('/api/render/upload?t='+t,{method:'PUT',body:bl,headers:{'Content-Type':'application/octet-stream'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Falha ao enviar para o servidor.');return j.id}
 async function exportVideoFast(){
@@ -155,10 +156,10 @@ async function exportVideo(){
   fxHint('A montagem no servidor falhou: '+why+'. Usando a gravação pelo navegador (pode engasgar).',true);
   st('Montagem no servidor falhou: '+why+'. Vou gravar pelo navegador…');await sleep(3500);
  }else{
-  fxHint('O servidor não tem ffmpeg (ou ele não respondeu), então o vídeo é GRAVADO pelo navegador e pode engasgar. Para a exportação rápida, o servidor precisa do ffmpeg (Docker).',true);
+  fxHint('O servidor não tem ffmpeg (ou ele não respondeu), então o vídeo é GRAVADO pelo navegador e pode engasgar. Motivo: '+(FFWHY||'sem detalhe')+'.',true);
   st('Servidor sem ffmpeg: vou gravar pelo navegador (pode engasgar).');await sleep(2500);
  }
  return exportVideoRec();
 }
 $('dl').onclick=$('dl2').onclick=()=>{PUBGO=false;exportImage()};$('dv').onclick=$('dv2').onclick=()=>{PUBGO=false;exportVideo()};
-ffAvailable().then(ok=>fxHint(ok?'Exportação rápida pelo servidor (sem gravar): disponível.':'O servidor não tem ffmpeg: o vídeo será GRAVADO pelo navegador e pode engasgar.',!ok));
+ffAvailable().then(ok=>fxHint(ok?'Exportação rápida pelo servidor (sem gravar): disponível.':'O servidor não tem ffmpeg: o vídeo será GRAVADO pelo navegador e pode engasgar. Motivo: '+(FFWHY||'sem detalhe')+'.',!ok));
