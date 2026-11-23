@@ -25,7 +25,7 @@ data/               (criada sozinha) dados do sistema. Em hospedagem, use DATA_D
 | Posição das telas, tela cheia 16:9 | `public/assets/css/layout.css` |
 | Artes/medidas dos modelos de card (m1–m7) | `app.css` (regras `#card…`) + `js/10-cards-modelos.js` |
 | Exportar JPG/MP4 | `js/11-cards-exportacao.js` (modo rápido no servidor + gravação como reserva) e `lib/render.js` (ffmpeg) |
-| Modelo Foco Mercado / Rosa Neon | `js/12-…` e `js/13-…` |
+| Modelo Foco Mercado / Rosa Neon / Clean | `js/12-…`, `js/13-…` e `js/14-modelo-clean.js` (Clean = m8, 1080×1350, medidas do PSD) |
 | Melhorar imagem (Freepik) | `js/20-…` + `lib/freepik.js` + rotas `/api/upscale` em `server.js` |
 | Publicar (Publer) | `js/30-publicar.js` + `lib/publer.js` + `lib/jobs.js` |
 | Notícias capturadas, aprovação | `js/40-noticias.js` + `lib/news.js` + `lib/xsource.js` |
