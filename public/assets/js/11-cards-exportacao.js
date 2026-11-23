@@ -162,4 +162,4 @@ async function exportVideo(){
  return exportVideoRec();
 }
 $('dl').onclick=$('dl2').onclick=()=>{PUBGO=false;exportImage()};$('dv').onclick=$('dv2').onclick=()=>{PUBGO=false;exportVideo()};
-ffAvailable().then(ok=>fxHint(ok?'Exportação rápida pelo servidor (sem gravar): disponível.':'O servidor não tem ffmpeg: o vídeo será GRAVADO pelo navegador e pode engasgar. Motivo: '+(FFWHY||'sem detalhe')+'.',!ok));
+window.addEventListener('load',()=>{ffAvailable().then(ok=>fxHint(ok?'Exportação rápida pelo servidor (sem gravar): disponível.':'O servidor não tem ffmpeg: o vídeo será GRAVADO pelo navegador e pode engasgar. Motivo: '+(FFWHY||'sem detalhe')+'.',!ok));});
