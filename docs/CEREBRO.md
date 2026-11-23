@@ -24,7 +24,7 @@ data/               (criada sozinha) dados do sistema. Em hospedagem, use DATA_D
 | Cores, tema Sunset | `public/assets/css/app.css` (`:root` no topo) e `layout.css` |
 | Posição das telas, tela cheia 16:9 | `public/assets/css/layout.css` |
 | Artes/medidas dos modelos de card (m1–m7) | `app.css` (regras `#card…`) + `js/10-cards-modelos.js` |
-| Exportar JPG/MP4 | `js/11-cards-exportacao.js` |
+| Exportar JPG/MP4 | `js/11-cards-exportacao.js` (modo rápido no servidor + gravação como reserva) e `lib/render.js` (ffmpeg) |
 | Modelo Foco Mercado / Rosa Neon | `js/12-…` e `js/13-…` |
 | Melhorar imagem (Freepik) | `js/20-…` + `lib/freepik.js` + rotas `/api/upscale` em `server.js` |
 | Publicar (Publer) | `js/30-publicar.js` + `lib/publer.js` + `lib/jobs.js` |
@@ -44,6 +44,10 @@ Os `.js` de `assets/js` são scripts clássicos que **compartilham as mesmas var
 1. **Notícia → card → rede**: `xsource` captura → `news` baixa mídia, `clean` tira assinatura do texto, IA reescreve → você aprova → (manual) card → Publicar, ou (piloto) `apOne` monta o card sozinho e publica.
 2. **Piloto inteligente**: antes de montar, `vision` olha a foto. Assinatura de outra página no rodapé → corta de baixo. Imagem poluída → a notícia volta para **Pendentes** com o aviso "Revisar:" e o piloto segue para a próxima.
 3. **Pesquisa na internet**: Gemini pesquisa (Google Search) → `research` abre as fontes (via `safefetch`, protegido contra SSRF), pega `og:image` ≥ 500 px → IA escreve manchete/categoria/legenda → você confere → "Montar card".
+
+## Exportação de vídeo (duas rotas)
+1. **Rápida (padrão)**: o navegador manda as camadas do card (PNG) e os vídeos; `lib/render.js` monta o MP4 com ffmpeg, mais rápido que o tempo do vídeo, sem buffering e sem precisar da aba aberta. Precisa de ffmpeg no servidor (o `Dockerfile` já instala).
+2. **Gravação (reserva)**: se o servidor não tiver ffmpeg ou a montagem falhar, o navegador grava em tempo real (`exportVideoRec`). Ela pausa sozinha se algum vídeo engasgar ou se você sair da aba.
 
 ## Segurança (não remover)
 * `lib/safefetch.js`: toda busca de página/imagem externa passa por ele (bloqueia localhost e IP interno).

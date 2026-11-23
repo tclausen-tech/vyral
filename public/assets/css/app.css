@@ -72,7 +72,7 @@ button:disabled{opacity:.45;cursor:wait}
 #card[data-m="m2"] .cat{left:96px}
 #card .like{left:1018px;top:6px;width:56px;height:50px}
 #card .sirene{left:157px;top:64px;width:49px;height:56px}#card[data-m="m2"] .sirene{left:99px}
-#card .ttl{left:219px;top:63px;width:790px;font-size:40px;line-height:54px;font-weight:400}
+#card .ttl{left:219px;top:63px;width:770px;font-size:40px;line-height:54px;font-weight:400}
 #card[data-m="m2"] .ttl{left:161px;width:848px}
 #card .circ{left:466px;top:547px;width:147px;height:146px}
 /* m7 UOOW Rosa Neon (GTA6) */
@@ -212,8 +212,8 @@ button:disabled{opacity:.45;cursor:wait}
 .err{color:var(--pulso);font-size:13px}
 
 
-/* ---------- títulos proporcionais: nunca sobra uma palavra sozinha na última linha ---------- */
-#card .vttl,#card .ttl,#card [class*="ttl"]{text-wrap:balance}
+/* ---------- títulos: linhas cheias até perto do joinha; "pretty" só evita palavra sozinha na última linha ---------- */
+#card .vttl,#card .ttl,#card [class*="ttl"]{text-wrap:pretty}
 
 /* ---------- Gerador de Conteúdo: pesquisa na internet ---------- */
 .cqrow{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-top:8px}

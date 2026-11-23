@@ -33,7 +33,7 @@ Cada chamada acorda o app, publica o que estiver agendado e verifica os perfis d
 
 ## 4. Limites comuns de hospedagem compartilhada
 - **Tamanho de envio:** muitas limitam o upload (30–100 MB). Ajuste `MAX_UPLOAD_MB` para o que o seu plano aceita. Vídeos grandes podem falhar.
-- **ffmpeg:** geralmente não existe. Sem ele o servidor não converte vídeo; exporte o vídeo já em MP4 pelo gerador. Instagram só aceita MP4.
+- **ffmpeg:** geralmente não existe. Sem ele o servidor não converte vídeo e a exportação rápida de vídeo fica desligada (o gerador grava pelo navegador, em tempo real, e pode engasgar). Para a exportação rápida e sem buffering, use a VPS/Docker (o `Dockerfile` já traz o ffmpeg). Instagram só aceita MP4.
 - **Memória e processos:** se o painel mostrar "memory limit", peça ao suporte para subir o limite do app Node.
 - **Disco:** `DATA_DIR` guarda contas conectadas, usuários e notícias. Faça backup dessa pasta.
 - Para o uso **sério e 24 h** (monitoramento contínuo, vídeos grandes), prefira uma VPS pequena com o `Dockerfile` incluso.
