@@ -177,7 +177,7 @@ async function handle(req, res) {
 
   // ---- API ----
   try {
-    if (m === 'GET' && p === '/api/status') return send(res, 200, { mock: jobs.MOCK, base: process.env.BASE_URL, maxMb: MAX_MB, ffmpeg: await media.hasFfmpeg() });
+    if (m === 'GET' && p === '/api/status') return send(res, 200, { mock: jobs.MOCK, base: process.env.BASE_URL, maxMb: MAX_MB, ffmpeg: await media.hasFfmpeg(), ffmpegPath: process.env.FFMPEG_PATH || 'ffmpeg' });
     // ---- Publer ----
     if (m === 'GET' && p === '/api/publer') return send(res, 200, jobs.status());
     if (m === 'POST' && p === '/api/publer/connect') {
