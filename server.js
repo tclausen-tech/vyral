@@ -52,6 +52,7 @@ const auth = require('./lib/auth');
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
 const freepik = require('./lib/freepik');
 const research = require('./lib/research');
+const render = require('./lib/render');
 
 const send = (res, code, obj) => {
   const b = JSON.stringify(obj);
@@ -212,6 +213,15 @@ async function handle(req, res) {
     }
 
     if (m === 'GET' && p === '/api/ai/info') return send(res, 200, ai.info());
+    // ---- exportar vídeo SEM gravar (ffmpeg no servidor): envia arquivos, pede a montagem, acompanha e baixa ----
+    if (m === 'PUT' && p === '/api/render/upload') { if (!(await media.hasFfmpeg())) return send(res, 400, { error: 'ffmpeg não está instalado no servidor.' }); const ext = (u.searchParams.get('t') === 'png') ? 'png' : 'bin'; return send(res, 200, { id: await render.saveUpload(req, ext === 'png' ? 12 * 1024 * 1024 : MAX, ext) }); }
+    if (m === 'POST' && p === '/api/render') { const b = await readJson(req, 200e3); return send(res, 200, { id: render.start(b) }); }
+    if ((mm = /^\/api\/render\/([a-f0-9]{16})(\/file)?$/.exec(p)) && m === 'GET') {
+      const j = render.get(mm[1]); if (!j) return send(res, 404, { error: 'Montagem não encontrada (ou expirou).' });
+      if (!mm[2]) return send(res, 200, { status: j.status, progress: j.progress, error: j.error });
+      if (j.status !== 'pronto') return send(res, 409, { error: 'O vídeo ainda não está pronto.' });
+      return serveFile(req, res, j.out, 'video/mp4', { 'Cache-Control': 'private, no-store' });
+    }
     // ---- pesquisa na internet para o Gerador de Conteúdo (manchete + imagens prontas para o card) ----
     if (m === 'POST' && p === '/api/research') { const b = await readJson(req, 20e3); return send(res, 200, await research.run(b.topic, news.settings().categories)); }
     if (m === 'GET' && (mm = /^\/api\/research\/([a-f0-9]{12})\/img\/(\d)$/.exec(p))) { const f = research.image(mm[1], mm[2]); if (!f) return send(res, 404, { error: 'Imagem não encontrada.' }); return serveFile(req, res, f.file, f.mime, { 'Cache-Control': 'private, max-age=3600' }); }

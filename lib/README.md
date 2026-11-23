@@ -8,6 +8,7 @@
 | `publer.js` | Conector da Publer (publicar, agendar, conferir) |
 | `jobs.js` | Fila, agendamento e histórico de publicações |
 | `media.js` | Conversão de vídeo com ffmpeg |
+| `render.js` | Monta o MP4 do card no servidor (ffmpeg), sem gravar em tempo real |
 | `xsource.js` | Leitura de perfis do X e download de mídia |
 | `news.js` | Captura, IA, fila de aprovação, duplicatas, leitura das fotos |
 | `editorial.js` | Regras de manchete (compartilhadas) |
