@@ -251,3 +251,24 @@ button:disabled{opacity:.45;cursor:wait}
 .cqimg.on b{display:flex}
 .cqwarn{background:rgba(255,46,136,.12);border:1px solid var(--pulso);color:var(--tx);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}
 #cqsrc a{color:var(--ac)}
+
+/* m10 – Foco Mercado Azul (colunista) */
+#card[data-m="m10"]{background:#0b1d3a}
+#card[data-m="m10"] .s10{display:var(--d,block)!important}
+#card .c10gr{left:0;top:0;width:1080px;height:1350px;background:linear-gradient(180deg,rgba(11,29,58,.55) 0%,rgba(11,29,58,0) 17%,rgba(11,29,58,0) 40%,rgba(11,29,58,.8) 58%,#0b1d3a 71%)}
+#card .c10glow{left:280px;top:820px;width:1000px;height:700px;background:radial-gradient(closest-side,rgba(0,98,176,.22),rgba(0,98,176,0))}
+#card .c10col{--d:flex;left:60px;top:56px;align-items:center;gap:24px;padding:14px 40px 14px 14px;border-radius:80px;background:rgba(11,29,58,.62);border:1.5px solid rgba(255,255,255,.22);font-family:Poppins,Montserrat,Arial,sans-serif;color:#fff}
+#card .c10col *{position:static}
+#card .c10col img{display:block;width:120px;height:120px}
+#card .c10lbl{display:block;font-size:17px;line-height:24px;font-weight:700;letter-spacing:4px;color:#7fbaff;text-transform:uppercase}
+#card .c10nm{display:block;font-size:38px;line-height:44px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}
+#card .c10rl{display:block;font-size:22px;line-height:31px;font-weight:400;color:rgba(255,255,255,.72);white-space:nowrap}
+#card .c10tx{left:60px;width:960px;bottom:205px;font-family:Poppins,Montserrat,Arial,sans-serif;color:#fff}
+#card .c10tx *{position:static}
+#card .c10kick{display:flex;align-items:center;gap:14px;margin-bottom:22px;color:#7fbaff;font-weight:600;font-size:24px;line-height:33px;letter-spacing:5px;text-transform:uppercase}
+#card .c10kick i{display:block;width:46px;height:4px;border-radius:2px;background:#3d9bff;flex:none}
+#card .c10tx .vttl{display:block;font-weight:700;font-size:90px;line-height:93px;letter-spacing:-.028em}
+#card .c10tx .vttl b{text-transform:none;color:#4da3ff}
+#card .c10line{left:60px;top:1202px;width:960px;height:2px;background:rgba(255,255,255,.14)}
+#card .c10ic{left:60px;top:1237px;width:82px;height:62px}
+#card .c10wm{left:164px;top:1237px;width:352px;height:62px}
