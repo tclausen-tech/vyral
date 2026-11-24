@@ -186,3 +186,6 @@ Em **Gerador de Conteúdo → Pesquisar na internet**, escreva o assunto em alta
 Coloque `FREEPIK_API_KEY` no `.env` (a API usa só a chave; o secret não é necessário). Cada melhoria gasta créditos da sua conta Freepik.
 - No gerador: ao colocar uma foto no card aparece "Melhorar qualidade (Freepik)" com 2× ou 4× e o tipo (foto, foto com ruído, arte). A imagem melhorada substitui a foto no card.
 - Em Notícias: botão "Melhorar fotos (Freepik)" troca as fotos baixadas por versões 2× (a original fica guardada ao lado, com final .orig).
+
+## Rodar no seu computador (Windows)
+`bash tools/empacotar-windows.sh` gera o `VYRAL-Windows.zip` (programa + Node.js + ffmpeg). Descompacte, dê dois cliques em `Iniciar-VYRAL.bat` e siga o `LEIA-ME.txt`. Os dados ficam na pasta `dados`, ao lado do programa.
