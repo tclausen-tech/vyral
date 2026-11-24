@@ -10,6 +10,7 @@
 | `media.js` | Conversão de vídeo com ffmpeg |
 | `render.js` | Monta o MP4 do card no servidor (ffmpeg), sem gravar em tempo real |
 | `xsource.js` | Leitura de perfis do X e download de mídia |
+| `articles.js` | Lê uma página de notícia a partir do link (título, texto, data, imagens) e baixa as imagens com proteção SSRF |
 | `news.js` | Captura, IA, fila de aprovação, duplicatas, leitura das fotos |
 | `editorial.js` | Regras de manchete (compartilhadas) |
 | `clean.js` | Tira assinatura de outras marcas do texto |

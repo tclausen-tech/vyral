@@ -28,7 +28,7 @@ data/               (criada sozinha) dados do sistema. Em hospedagem, use DATA_D
 | Modelo Foco Mercado / Rosa Neon / Clean | `js/12-…`, `js/13-…` e `js/14-modelo-clean.js` (Clean = m8, 1080×1350, medidas do PSD) e `js/15-modelo-tweet.js` (Tweet = m9; dados via `POST /api/tweet`, `lib/tweet.js`) |
 | Melhorar imagem (Freepik) | `js/20-…` + `lib/freepik.js` + rotas `/api/upscale` em `server.js` |
 | Publicar (Publer) | `js/30-publicar.js` + `lib/publer.js` + `lib/jobs.js` |
-| Notícias capturadas, aprovação | `js/40-noticias.js` + `lib/news.js` + `lib/xsource.js` |
+| Notícias capturadas, aprovação | `js/40-noticias.js` + `lib/news.js` + `lib/xsource.js` (posts do X) + `lib/articles.js` (links de notícia colados) |
 | Avisos (som e alerta) | `js/41-avisos.js` |
 | Piloto automático | `js/50-piloto-automatico.js` (+ `lib/vision.js`, `lib/clean.js`) |
 | Equipe / login | `js/60-equipe.js` + `lib/auth.js` |

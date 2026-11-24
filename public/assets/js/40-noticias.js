@@ -30,8 +30,13 @@ const KIC={x:'X'};
 $('nadd').onclick=async()=>{const h=$('nhandle').value.trim();if(!h)return;try{await nJ('/api/news/profiles','POST',{handle:h,backfill:Number($('nback').value)});$('nhandle').value='';nmsg('Fonte adicionada. Buscando as publicações…');setTimeout(()=>{newsLoadState();newsLoadItems(true);nmsg('')},3000)}catch(e){nmsg(e.message,true)}};
 $('nhandle').addEventListener('keydown',e=>{if(e.key==='Enter')$('nadd').click()});
 $('ncheck').onclick=async()=>{try{await nJ('/api/news/check','POST');nmsg('Verificando todos os perfis…');setTimeout(()=>{newsLoadState();newsLoadItems(true);nmsg('')},4000)}catch(e){nmsg(e.message,true)}};
-$('nimp').onclick=async()=>{const u=$('nlink').value.trim();if(!u)return;$('nimp').disabled=true;nmsg('Importando…');try{await nJ('/api/news/import','POST',{url:u});$('nlink').value='';NEWS.tab='pendentes';nmsg('Importada. A IA está reescrevendo; ela aparece em Pendentes.');renderTabs();newsLoadItems(true)}catch(e){nmsg(e.message,true)}finally{$('nimp').disabled=false}};
-$('nlink').addEventListener('keydown',e=>{if(e.key==='Enter')$('nimp').click()});
+$('nimp').onclick=async()=>{const links=[...new Set($('nlink').value.split(/[\s,]+/).filter(x=>/^https?:\/\//i.test(x)))];if(!links.length){nmsg('Cole o link da notícia (começando com https://).',true);return}
+ $('nimp').disabled=true;let ok=0;const bad=[],failed=[];
+ for(let i=0;i<links.length;i++){nmsg('Importando '+(i+1)+' de '+links.length+'…');try{await nJ('/api/news/import','POST',{url:links[i]});ok++}catch(e){failed.push(links[i]);bad.push((links.length>1?links[i].replace(/^https?:\/\/(www\.)?/,'').slice(0,40)+': ':'')+e.message)}}
+ if(ok){$('nlink').value=failed.join('\n');NEWS.tab='pendentes';renderTabs();newsLoadItems(true)}
+ nmsg((ok?ok+(ok>1?' notícias importadas':' notícia importada')+'. A IA está reescrevendo; aparecem em Pendentes.':'')+(bad.length?(ok?' ':'')+'Não deu certo: '+bad.join(' | '):''),!ok);
+ $('nimp').disabled=false};
+$('nlink').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('nimp').click()}});
 function renderTabs(){const b=$('ntabs');b.innerHTML='';const c=(NEWS.st&&NEWS.st.counts)||{},N={pendentes:c.pendente,aprovadas:c.aprovada,rejeitadas:c.rejeitada};
  for(const [k,t] of NTABS){const x=document.createElement('button');x.type='button';x.className='ntab'+(NEWS.tab===k?'':' sec');x.innerHTML=esc(t)+(N[k]!=null?'<span class="cnt">'+N[k]+'</span>':'');x.onclick=()=>{NEWS.tab=k;NEWS.sel.clear();renderTabs();newsLoadItems(true)};b.appendChild(x)}}
 async function newsLoadItems(force){
@@ -91,7 +96,7 @@ function itemCard(it){
  d.innerHTML=thumb+'<div class="nbody2">'+
   (a.cardCategory||a.category?'<span class="ncat">'+esc(a.cardCategory||a.category)+'</span>':'')+
   '<h3 class="nhl">'+hl+'</h3>'+(a.subtitle?'<div class="nsub">'+esc(a.subtitle)+'</div>':'')+
-  '<div class="nmeta"><span><b>'+esc(it.srcLabel||'@'+it.handle)+'</b></span><span>'+ago(it.postedAt)+'</span><span>♥ '+(m.likes||0)+'</span><span>↻ '+(m.reposts||0)+'</span><span>💬 '+(m.replies||0)+'</span>'+(it.url?'<a href="'+esc(it.url)+'" target="_blank" rel="noopener" style="color:inherit">original ↗</a>':'')+'</div>'+
+  '<div class="nmeta"><span><b>'+esc(it.srcLabel||'@'+it.handle)+'</b></span><span>'+ago(it.postedAt)+'</span>'+(it.srcKind==='link'?'':'<span>♥ '+(m.likes||0)+'</span><span>↻ '+(m.reposts||0)+'</span><span>💬 '+(m.replies||0)+'</span>')+(it.url?'<a href="'+esc(it.url)+'" target="_blank" rel="noopener" style="color:inherit">original ↗</a>':'')+'</div>'+
   (tags.length?'<div class="ntags">'+tags.join('')+'</div>':'')+
   '<div class="nbtns"></div>'+
   '<div class="nedit" hidden>'+
