@@ -53,3 +53,6 @@ Envie os arquivos novos por cima (**não apague `.env` nem `DATA_DIR`**) e reini
 
 ## IA rápida com reserva (Groq + Gemini)
 No Railway, em **Variables**, adicione `GROQ_API_KEY` (chave grátis em console.groq.com). Mantenha o Gemini como está. A reescrita passa a usar o Groq primeiro e, se ele estiver fora ou limitado, cai sozinha para o Gemini (e para os modelos reserva dele). A pesquisa na internet continua usando o Gemini. Para desligar: `AI_FAST=off`.
+
+## Memória do ffmpeg (exportação rápida)
+O ffmpeg decide sozinho quantas threads usar pelo número de núcleos que enxerga, e em nuvem enxerga os da máquina inteira (cada thread guarda quadros na memória; num vídeo 4K simulando 32 núcleos chegou a 2,7 GB). O sistema agora limita: 2 threads por vídeo de entrada (`FF_DEC_THREADS`) e 4 na codificação (`FF_ENC_THREADS`). Uso típico medido: ~380 MB com 1 vídeo e ~490 MB com 2 vídeos 4K. Se o plano do Railway tiver menos de 1 GB e ainda faltar memória, use `FF_DEC_THREADS=1` ou aumente a memória do serviço.
