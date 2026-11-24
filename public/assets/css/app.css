@@ -112,6 +112,21 @@ button:disabled{opacity:.45;cursor:wait}
 #card[data-m="m6"]{background:#000}
 #card[data-m="m6"] .s6{display:var(--d,block)!important}
 /* m8 CLEAN (1080x1350): foto total, degradê preto de baixo p/ cima, título branco ancorado embaixo, etiqueta com contorno */
+/* m9 TWEET: bloco do tweet no topo (altura automática), fotos embaixo e logo do Uoow no centro */
+#card[data-m="m9"]{background:#000}
+#card[data-m="m9"] .s9{display:var(--d,block)!important}
+#card .c9tw{left:0;top:0;width:1080px;box-sizing:border-box;padding:38px 44px 44px;background:#fff;font-family:Poppins,Arial,sans-serif;color:#0f1419}
+#card .c9tw *{position:static}
+#card .c9row{display:flex;align-items:center;gap:26px}
+#card .c9avw{flex:none;width:118px;height:118px;border-radius:50%;background:#cfd9de;overflow:hidden}
+#card .c9av{display:block;width:118px;height:118px;object-fit:cover}
+#card .c9who{flex:1;min-width:0}
+#card .c9nmw{display:flex;align-items:center;gap:10px;font-weight:600;font-size:42px;line-height:52px;letter-spacing:-.01em}
+#card .c9vfi{flex:none;width:44px;height:44px}
+#card .c9h{font-size:36px;line-height:46px;color:#536471}
+#card .c9x{flex:none;width:58px;height:58px;fill:#0f1419;align-self:flex-start}
+#card .c9t{margin-top:26px;font-size:50px;line-height:66px;letter-spacing:-.01em;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty}
+#card .c9logo{left:466px;top:600px;width:147px;height:146px}
 #card[data-m="m8"]{background:#000}
 #card[data-m="m8"] .s8{display:var(--d,block)!important}
 #card .c8gr{left:0;top:0;width:1080px;height:1350px;background:linear-gradient(to top,#000 0%,rgba(0,0,0,0) 100%)}

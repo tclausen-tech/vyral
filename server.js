@@ -223,6 +223,7 @@ async function handle(req, res) {
       return serveFile(req, res, j.out, 'video/mp4', { 'Cache-Control': 'private, no-store' });
     }
     // ---- pesquisa na internet para o Gerador de Conteúdo (manchete + imagens prontas para o card) ----
+    if (m === 'POST' && p === '/api/tweet') { const b = await readJson(req, 4e3); try { return send(res, 200, await require('./lib/tweet').fromUrl(String(b.url || ''))); } catch (e) { return send(res, 400, { error: e.message }); } }
     if (m === 'POST' && p === '/api/research') { const b = await readJson(req, 20e3); return send(res, 200, await research.run(b.topic, news.settings().categories)); }
     if (m === 'GET' && (mm = /^\/api\/research\/([a-f0-9]{12})\/img\/(\d)$/.exec(p))) { const f = research.image(mm[1], mm[2]); if (!f) return send(res, 404, { error: 'Imagem não encontrada.' }); return serveFile(req, res, f.file, f.mime, { 'Cache-Control': 'private, max-age=3600' }); }
     if (m === 'POST' && p === '/api/ai/content') {

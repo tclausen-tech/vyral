@@ -6,7 +6,8 @@ const MODELS={
  m7:{H:[1080,1350],area:{x:14,y:13,w:1053,h:1053},gap:4,r:[23,23,23,23]},
  m5:{H:[1920]},
  m6:{H:[1350]},
- m8:{H:[1350]}
+ m8:{H:[1350]},
+ m9:{H:[1350,1080]}
 };
 const S=[{el:null,video:false},{el:null,video:false},{el:null,video:false}];
 const cvs=[0,1,2,3].map(n=>document.createElement('canvas'));
@@ -49,6 +50,10 @@ const areaOf=(m)=>{const a=MODELS[m].area;return m==='m7'?{x:a.x,y:a.y,w:a.w,h:a
 function boxes(){const r=boxes0();while(r.length<4)r.push(null);return r}
 function boxes0(){
  const m=$('mdl').value,H=curH(),lay=$('lay').value;
+ if(m==='m9'){const W=1080,g=6,top=(typeof TW9!=='undefined'&&TW9.h)||260,Hh=H-top;
+  if(lay==='side'){const w=(W-g)/2;return [{x:0,y:top,w,h:Hh},{x:w+g,y:top,w,h:Hh},null]}
+  if(lay==='stack'){const h=(Hh-g)/2;return [{x:0,y:top,w:W,h},{x:0,y:top+h+g,w:W,h},null]}
+  return [{x:0,y:top,w:W,h:Hh},null,null]}
  if(m==='m5'||m==='m6'||m==='m8'){const W=1080,Hh=m==='m5'?1920:1350,g=6;
   if(lay==='side'){const w=(W-g)/2;return [{x:0,y:0,w,h:Hh},{x:w+g,y:0,w,h:Hh},null]}
   if(lay==='stack'){const h=(Hh-g)/2;return [{x:0,y:0,w:W,h},{x:0,y:h+g,w:W,h},null]}
@@ -118,14 +123,14 @@ function render(){
  ph.style.clipPath=cl?`inset(${cl.a.y}px ${1080-cl.a.x-cl.a.w}px ${H-cl.a.y-cl.a.h}px ${cl.a.x}px round ${cl.r.map(v=>v+'px').join(' ')})`:'none';
  const one=m!=='m2'&&$('lay').value==='one';
  const used=m==='m2'?[true,true,true]:[true,!one,false];
- const L=m==='m2'?['Foto 1 (esquerda, em cima)','Foto 2 (esquerda, embaixo)','Foto 3 (direita, grande)']:(m==='m5'||m==='m6'||m==='m8')?['Fundo / foto 1','Foto 2','']:['Foto 1','Foto 2','Foto 3'];
+ const L=m==='m2'?['Foto 1 (esquerda, em cima)','Foto 2 (esquerda, embaixo)','Foto 3 (direita, grande)']:(m==='m5'||m==='m6'||m==='m8')?['Fundo / foto 1','Foto 2','']:m==='m9'?['Foto 1 (esquerda)','Foto 2 (direita)','']:['Foto 1','Foto 2','Foto 3'];
  [0,1,2].forEach(n=>{$('p'+n).style.display=used[n]?'':'none';{const u=$('up'+n),dm=dims(S[n]);u.style.display=(used[n]&&S[n].el&&!S[n].video)?'flex':'none';$('upb'+n).disabled=!UP.on||UP.busy;$('upi'+n).textContent=dm?'Resolução atual: '+dm[0]+' × '+dm[1]+' px':'';{const q=$('upm'+n);if(!UP.on&&!q.textContent)q.textContent='Falta a chave da Freepik no servidor (FREEPIK_API_KEY no .env).';else if(UP.on&&q.textContent.startsWith('Falta a chave'))q.textContent=''}}$('t'+n).classList.toggle('on',S[n].video&&used[n]);
   $('lb'+n).textContent=(L[n]||'Foto '+(n+1))+' (imagem ou vídeo)'});
  $('layw').style.display=m==='m2'?'none':'';
- $('catw').style.display=(m==='m5'||m==='m6')?'none':'';
+ $('catw').style.display=(m==='m5'||m==='m6'||m==='m9')?'none':'';
  $('all').style.display=(S[0].video||S[1].video||S[2].video)?'':'none';
  const ci=document.querySelector('.circ');if(ci)ci.style.top=(547+(H-1080)/2+(HDR.top-181)/2)+'px';
- renderAbs();typeof renderGt==="function"&&renderGt();typeof renderClean==="function"&&renderClean();drawAll();fit();
+ renderAbs();typeof renderGt==="function"&&renderGt();typeof renderClean==="function"&&renderClean();typeof renderTweet==="function"&&renderTweet();drawAll();fit();
 }
 function load(n,f){
  if(S[n].el&&S[n].video){S[n].el.pause()}
