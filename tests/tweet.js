@@ -12,5 +12,8 @@ const tw = require('../lib/tweet');
   assert.ok(r.avatar.startsWith('data:image/png;base64,')); assert.ok(/_400x400\.jpg$/.test(asked[0]));
   assert.strictEqual(await tw.avatarData('https://evil.example.com/a.png'), null);
   await assert.rejects(() => tw.fromUrl('https://example.com/nada'), /Link inválido/);
+  xs.fetchStatus = async () => ({ id: '2', url: 'u', handle: 'a', authorName: 'Ana', text: 'x', createdAt: 1, avatar: null, media: [{ type: 'photo', url: 'https://pbs.twimg.com/media/A.jpg?name=orig' }, { type: 'photo', url: 'https://pbs.twimg.com/media/B.jpg?name=orig' }, { type: 'photo', url: 'https://pbs.twimg.com/media/C.jpg?name=orig' }, { type: 'video', url: 'https://video.twimg.com/v.mp4' }] });
+  asked = []; const r2 = await tw.fromUrl('https://x.com/a/status/12345679');
+  assert.strictEqual(r2.photos.length, 2); assert.ok(r2.hasVideo); assert.ok(asked.every((u) => /name=large/.test(u)), 'fotos em tamanho large');
   console.log('  ok  tweet: texto limpo, avatar embutido em 400x400 e hosts restritos');
 })();

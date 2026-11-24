@@ -59,7 +59,12 @@
   <label class="chk"><input type="checkbox" id="c9vf" checked> Selo de verificado</label>
   <div><label class="chk"><input type="checkbox" id="c9dton"> Mostrar a data</label><input type="text" id="c9dt" placeholder="17/06/2016" style="margin-top:6px"></div>
   <div><label>Foto do perfil</label><input type="file" id="c9avf" accept="image/*"></div>
-  <div class="hint" style="margin:0">As fotos de baixo são as do passo "Fotos". A logo do centro é a do Uoow.</div>
+  <div class="hint" style="margin:0">Ao buscar o link, as fotos do tweet entram no card sozinhas (1 foto = tela cheia, sem logo; 2 fotos = tela dividida, com logo). Sem fotos no tweet, use as do passo "Fotos".</div>
+  <div style="display:flex;flex-direction:column;gap:6px"><label style="font-weight:700">Logo do Uoow (só aparece com tela dividida)</label>
+   <label>Horizontal</label><input type="range" id="c9lx" min="-300" max="300" value="0">
+   <label>Vertical</label><input type="range" id="c9ly" min="-400" max="400" value="0">
+   <label>Tamanho</label><input type="range" id="c9ls" min="60" max="260" value="147">
+   <button type="button" class="sec" id="c9lr">Centralizar logo</button></div>
  </div>
  <div id="c8w" style="display:none;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:10px">
   <label style="font-weight:700">Modelo Clean</label>
