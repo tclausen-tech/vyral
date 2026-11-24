@@ -37,6 +37,27 @@ const srv2 = http.createServer((req, res) => {
   srv2.on('request', (req, res) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { if (req.url.startsWith('/groq')) { res.statusCode = 503; return res.end('{}'); } res.end(JSON.stringify({ choices: [{ message: { content: '{"ok":1}' } }] })); }); });
   r = await ai2.chatJSON({ system: 's', user: 'u' });
   assert.ok(/^custom:gem$/.test(r.model), 'cai para o principal: ' + r.model);
-  console.log('  ok  ia: Groq primeiro e Gemini/principal como reserva'); srv2.close();
+  console.log('  ok  ia: Groq primeiro e Gemini/principal como reserva'); srv2.close(); part3();
 });
+}
+
+// Gemini: modelo configurado não existe (404) -> descobre os modelos da chave e usa só os que existem
+function part3() {
+  const LIST = ['gemini-3-flash', 'gemini-3-flash-lite', 'gemini-3-pro', 'gemini-3-flash-image'], hit = [];
+  const srv3 = http.createServer((req, res) => {
+    let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => {
+      if (req.url.startsWith('/g/models')) return res.end(JSON.stringify({ data: LIST.map((id) => ({ id: 'models/' + id })) }));
+      const m = JSON.parse(b).model; hit.push(m);
+      if (!LIST.includes(m)) { res.statusCode = 404; return res.end('{"error":{"message":"model not found"}}'); }
+      res.end(JSON.stringify({ choices: [{ message: { content: '{"m":"' + m + '"}' } }] }));
+    });
+  }).listen(0, async () => {
+    for (const k of ['GROQ_API_KEY', 'GROQ_BASE_URL']) delete process.env[k];
+    Object.assign(process.env, { AI_PROVIDER: 'gemini', AI_BASE_URL: 'http://127.0.0.1:' + srv3.address().port + '/g', AI_API_KEY: 'x', AI_MODEL: 'gemini-9-inexistente', AI_FALLBACK_MODELS: 'gemini-2.5-flash' });
+    delete require.cache[require.resolve('../lib/ai')]; const ai = require('../lib/ai');
+    const r = await ai.chatJSON({ system: 's', user: 'u' });
+    assert.strictEqual(r.model, 'gemini:gemini-3-flash', 'escolheu o flash mais novo que existe: ' + r.model);
+    assert.ok(!hit.includes('gemini-9-inexistente') && !hit.includes('gemini-2.5-flash'), 'não chamou modelos inexistentes: ' + hit);
+    console.log('  ok  ia: modelo inexistente é ignorado e o Gemini escolhe um que a chave tem (' + hit.join(',') + ')'); srv3.close();
+  });
 }
