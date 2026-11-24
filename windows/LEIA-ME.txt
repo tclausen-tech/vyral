@@ -1,0 +1,16 @@
+VYRAL no seu computador (Windows)
+=================================
+1) Descompacte esta pasta em um lugar fixo (ex.: C:\VYRAL). Nao rode de dentro do .zip.
+2) De dois cliques em "Iniciar-VYRAL.bat". Na primeira vez ele cria o arquivo "config.env".
+3) Abra o "config.env" no Bloco de Notas e preencha, pelo menos:
+     AI_API_KEY=   (chave do Gemini)
+     GROQ_API_KEY= (opcional, deixa a reescrita mais rapida)
+   Salve, feche a janela preta e abra o Iniciar-VYRAL.bat de novo.
+4) O navegador abre em http://localhost:3000. Na primeira vez, crie seu login (nome, e-mail e senha).
+5) Tudo que o sistema salva (cards, videos, agendamentos, tokens) fica na pasta "dados", ao lado do programa.
+   Para fazer backup, copie a pasta "dados" e o arquivo "config.env".
+
+Importante
+- O piloto automatico, a captura de noticias e os posts agendados so funcionam com a janela preta ABERTA e o PC ligado.
+- Se o Windows perguntar sobre o Firewall, pode clicar em Cancelar: o sistema so abre neste computador.
+- Para atualizar: substitua a pasta do programa pela nova versao, mantendo "dados" e "config.env".

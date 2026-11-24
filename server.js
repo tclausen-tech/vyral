@@ -16,7 +16,7 @@ for (const n of ENV_NAMES) {
   } catch {}
 }
 if (!ENV_FILE && !process.env.APP_PASSWORD && !process.env.RAILWAY_ENVIRONMENT && !process.env.PORT) console.warn('AVISO: não encontrei o arquivo .env em ' + __dirname + '. Crie o .env ao lado do server.js (ou defina as variáveis no painel da hospedagem).');
-else if (ENV_FILE !== '.env') console.warn('AVISO: usando ' + ENV_FILE + '. Renomeie para ".env".');
+else if (ENV_FILE !== '.env' && ENV_FILE !== 'config.env') console.warn('AVISO: usando ' + ENV_FILE + '. Renomeie para ".env".');
 
 // Porta: PORT (padrão), ou a variável que a hospedagem define. Na KingHost ela se chama PORT_<nome do arquivo de início>
 // (ex.: PORT_SERVER para server.js). Em Passenger/LiteSpeed PORT pode ser um caminho de socket.
@@ -288,7 +288,7 @@ const server = http.createServer((req, res) => {
 });
 if (typeof fetch !== 'function') { console.error('Este servidor precisa de Node.js 18 ou mais novo (versão atual: ' + process.version + '). Troque a versão no painel da hospedagem.'); process.exit(1); }
 server.requestTimeout = 30 * 60 * 1000;
-server.listen(PORT, () => {
+server.listen(PORT, process.env.HOST || undefined, () => {
   jobs.startScheduler();
   news.start((id) => jobs.list().find((j) => j.id === id));
   require('./lib/check').run().then((r) => { console.log('--- conferência da configuração ---'); require('./lib/check').print(r); }).catch(() => {});
