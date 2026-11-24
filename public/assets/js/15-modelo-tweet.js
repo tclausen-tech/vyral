@@ -34,12 +34,29 @@ $('c9go').onclick=async()=>{
   $('c9nm').value=j.name||j.handle;$('c9hd').value=j.handle||'';$('c9tx').value=j.text||'';$('c9vf').checked=!!j.verified;
   $('c9dt').value=j.createdAt?tw9fmt(j.createdAt):'';TW9.avatar=j.avatar||'';
   let msg=j.avatar?'Pronto! Confira o texto e a data antes de publicar.':'Pronto, mas sem a foto do perfil: envie uma em "Foto do perfil".';
-  if(j.photos&&j.photos.length){                                                // fotos do tweet entram nos slots do card
+  const MP='/api/tweet/media?u=',mk=(bl,k)=>new File([bl],'tweet-'+k+'.'+((bl.type.split('/')[1]||'jpg').replace('quicktime','mov')),{type:bl.type});
+  const vids=j.videos||[],urls=j.photoUrls||[],nph=Math.max((j.photos||[]).length,urls.length),tot=nph+Math.min(vids.length,1);
+  if(tot){                                                                      // fotos/vídeo do tweet entram nos slots do card
    [0,1,2].forEach(n=>{if(S[n].el&&S[n].video)S[n].el.pause();S[n]={el:null,video:false};$('f'+n).value='';$('z'+n).value=100;$('x'+n).value=50;$('y'+n).value=50});
-   $('lay').value=j.photos.length>=2?'side':'one';$('lay').dispatchEvent(new Event('change'));
-   for(let k=0;k<j.photos.length;k++){const bl=await (await fetch(j.photos[k])).blob();load(k,new File([bl],'tweet-'+k+'.'+(bl.type.split('/')[1]||'jpg'),{type:bl.type}))}
-   msg+=' '+j.photos.length+(j.photos.length>1?' fotos do tweet foram colocadas':' foto do tweet foi colocada')+' no card.';
-  }else if(j.hasVideo)msg+=' O tweet tem vídeo: suba o vídeo à mão no passo "Fotos".';
+   $('lay').value=tot>=2?'side':'one';$('lay').dispatchEvent(new Event('change'));
+   let ok=0,k=0,fail=[];
+   if(vids.length){
+    st.textContent='Baixando o vídeo do tweet…';
+    try{const r2=await fetch(MP+encodeURIComponent(vids[0].url));if(!r2.ok)throw new Error((await r2.json().catch(()=>({}))).error||('erro '+r2.status));const bl=await r2.blob();load(k++,mk(bl,0));ok++}
+    catch(e){fail.push('vídeo ('+e.message+')');if(vids[0].thumb){try{const r3=await fetch(MP+encodeURIComponent(vids[0].thumb));if(r3.ok){load(k++,mk(await r3.blob(),0));msg+=' (usei a capa do vídeo)'}}catch(_){}}}
+   }
+   for(let i=0;i<nph&&k<3;i++){
+    try{
+     let bl;
+     if(j.photos&&j.photos[i])bl=await (await fetch(j.photos[i])).blob();
+     else{const r2=await fetch(MP+encodeURIComponent(urls[i]));if(!r2.ok)throw new Error('erro '+r2.status);bl=await r2.blob()}
+     load(k++,mk(bl,i));ok++;
+    }catch(e){fail.push('foto '+(i+1))}
+   }
+   msg+=ok?(' Mídia do tweet colocada no card ('+ok+(vids.length?', com vídeo':'')+').'):' Não consegui baixar a mídia do tweet.';
+   if(fail.length)msg+=' Falhou: '+fail.join(', ')+' — suba à mão no passo "Fotos".';
+   if(k<tot)$('lay').value=k>=2?'side':'one',$('lay').dispatchEvent(new Event('change'));
+  }
   st.textContent=msg;render();
  }catch(e){st.textContent='Erro: '+e.message+' Você pode preencher os campos à mão.'}
  $('c9go').disabled=false;
