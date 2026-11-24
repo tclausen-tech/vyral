@@ -34,7 +34,7 @@ if (process.argv.includes('--check')) {   // node server.js --check  (ou: npm ru
 }
 // confere se todos os arquivos do projeto subiram (erro comum ao enviar para o GitHub: a pasta lib/ ou public/ ficar de fora)
 {
-  const need = ['lib/store.js', 'lib/jobs.js', 'lib/media.js', 'lib/news.js', 'lib/ai.js', 'lib/auth.js', 'lib/http.js', 'lib/xsource.js', 'lib/publer.js', 'lib/freepik.js', 'lib/check.js', 'public/index.html', 'public/assets/css/app.css', 'public/assets/js/00-base-navegacao.js'];
+  const need = ['lib/store.js', 'lib/jobs.js', 'lib/media.js', 'lib/news.js', 'lib/ai.js', 'lib/auth.js', 'lib/http.js', 'lib/xsource.js', 'lib/articles.js', 'lib/tweet.js', 'lib/publer.js', 'lib/freepik.js', 'lib/check.js', 'public/index.html', 'public/assets/css/app.css', 'public/assets/js/00-base-navegacao.js'];
   const miss = need.filter((f) => !fs.existsSync(path.join(__dirname, f)));
   if (miss.length) {
     console.error('\nERRO: faltam arquivos do projeto nesta pasta (' + __dirname + '):\n  - ' + miss.join('\n  - ') + '\nIsso acontece quando as pastas "lib" e/ou "public" não foram enviadas ao GitHub. Envie o projeto completo (as pastas lib e public ficam ao lado do server.js) e faça o deploy de novo.\n');
