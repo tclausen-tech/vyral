@@ -28,3 +28,8 @@ $('pw').onclick=async()=>{const cur=prompt('Senha atual:');if(!cur)return;const 
  try{await PJ('/api/me/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:cur,next:nw})});alert('Senha alterada.')}catch(e){alert(e.message)}};
 $('logout').onclick=async()=>{try{await fetch('/logout',{method:'POST'})}catch(e){}location.href='/login'};
 
+
+$('tbk').onclick=async()=>{const st=$('tbkst');try{const r=await PJ('/api/users/backup');
+ try{await navigator.clipboard.writeText(r.backup);st.textContent='Copiado ('+r.backup.length+' caracteres). Cole em Variables › USERS_BACKUP no Railway e salve.'}
+ catch(e){prompt('Copie este texto e cole em USERS_BACKUP:',r.backup)}
+ }catch(e){st.textContent='Erro: '+e.message}};
