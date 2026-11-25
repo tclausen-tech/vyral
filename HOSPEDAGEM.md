@@ -48,7 +48,7 @@ Envie os arquivos novos por cima (**não apague `.env` nem `DATA_DIR`**) e reini
 ## Railway (passo a passo)
 1. O repositório do GitHub precisa ter, na raiz: `server.js`, `package.json`, `Dockerfile` e as pastas **`lib`** e **`public`**. Se a pasta `lib` ou `public` faltar no GitHub, o app não inicia ("Cannot find module './lib/store'").
 2. Na Railway, em **Variables**, coloque as chaves do `.env` (não precisa do arquivo `.env`). Mínimo: `APP_PASSWORD`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`.
-3. Em **Settings > Volumes**, crie um volume montado em `/data` e defina a variável `DATA_DIR=/data`. Sem isso, as notícias, o login e a chave da Publer somem a cada deploy.
+3. Em **Settings > Volumes**, crie um volume montado em `/data` e defina a variável `DATA_DIR=/data`. Sem isso, as notícias, o login e a chave da Publer somem a cada deploy. Enquanto não houver volume, as contas podem ser mantidas pela variável `USERS_BACKUP`: em Equipe > "Manter as contas a cada deploy", copie o texto e cole na variável (copie de novo depois de criar ou mudar contas).
 4. Em **Settings > Networking**, gere o domínio público. A Railway define a porta sozinha (`PORT`).
 
 ## IA rápida com reserva (Groq + Gemini)
