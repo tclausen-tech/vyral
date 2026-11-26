@@ -7,3 +7,10 @@ const out2 = run(d2, { USERS_BACKUP: out1 }, "const a=require('./lib/auth');cons
 assert.deepStrictEqual(JSON.parse(out2[0]), ['ana@x.com']);
 assert.strictEqual(out2[1], out1, 'mesma chave de sessão e mesmas contas');
 console.log('  ok  contas: restauradas da cópia USERS_BACKUP com a mesma chave de sessão');
+
+// fontes (perfis) também voltam da cópia
+const d3 = fs.mkdtempSync(path.join(os.tmpdir(), 'c3-')), d4 = fs.mkdtempSync(path.join(os.tmpdir(), 'c4-'));
+const b2 = run(d3, {}, "const a=require('./lib/auth');a.create({name:'Ana',email:'ana@x.com',password:'senha1234',role:'admin'});console.log(a.backup({profiles:[{kind:'x',handle:'choquei',label:'@choquei',active:true,initialized:true,lastId:'1'}],settings:{autoApprove:true}}))").trim();
+const r3 = run(d4, { USERS_BACKUP: b2 }, "const n=require('./lib/news');const e=n.exportSources();console.log(JSON.stringify([e.profiles.map(p=>p.handle),e.settings.autoApprove]));process.exit(0)").trim().split('\n').pop();
+assert.strictEqual(r3, '[["choquei"],true]');
+console.log('  ok  contas: fontes (perfis) e ajustes restaurados da cópia');

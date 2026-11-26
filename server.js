@@ -205,7 +205,7 @@ async function handle(req, res) {
     if (p === '/api/users' || p === '/api/users/backup' || /^\/api\/users\/[a-f0-9]{16}\/(block|unblock|admin|member|password|delete)$/.test(p)) {
       if (req.user.role !== 'admin') return send(res, 403, { error: 'Só administradores acessam a equipe.' });
       if (m === 'GET' && p === '/api/users') return send(res, 200, auth.list());
-      if (m === 'GET' && p === '/api/users/backup') return send(res, 200, { backup: auth.backup(), persistent: !!process.env.USERS_BACKUP });
+      if (m === 'GET' && p === '/api/users/backup') return send(res, 200, { backup: auth.backup(news.exportSources()), persistent: !!process.env.USERS_BACKUP });
       if (m === 'POST' && p === '/api/users') return send(res, 200, auth.pub(auth.create(await readJson(req, 20e3))));
       if (m === 'POST' && (mm = /^\/api\/users\/([a-f0-9]{16})\/(\w+)$/.exec(p))) {
         if (mm[1] === req.user.id && ['block', 'member', 'delete'].includes(mm[2])) return send(res, 400, { error: 'Você não pode fazer isso com a sua própria conta.' });

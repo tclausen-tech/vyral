@@ -162,3 +162,5 @@ function newsEnter(){renderTabs();newsLoadState();newsLoadItems(true);clearTimeo
 setInterval(async()=>{try{NEWS.st=Object.assign(NEWS.st||{},{counts:(await PJ('/api/news/state')).counts});nbadge()}catch{}},45000);
 setTimeout(async()=>{try{const s=await PJ('/api/news/state');NEWS.st=s;nbadge()}catch{}},1500);
 setFmt();render();
+
+$('nsave').onclick=async()=>{try{const r=await PJ('/api/users/backup');try{await navigator.clipboard.writeText(r.backup);nmsg('Cópia das fontes e contas copiada. No Railway, cole em Variables › USERS_BACKUP e salve (só precisa refazer quando mudar a lista).')}catch(e){prompt('Copie e cole em USERS_BACKUP:',r.backup)}}catch(e){nmsg('Só o administrador salva a cópia: '+e.message,true)}};
