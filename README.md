@@ -147,7 +147,7 @@ máxima do post). A versão que vem pronta é um ponto de partida e **não é o 
 
 ### Ajustes de monitoramento
 
-`NEWS_POLL_MINUTES` (padrão 10), `NEWS_MAX_PER_CHECK` (8 novas por perfil por ciclo), `NEWS_MAX_VIDEO_MB` (150),
+`NEWS_POLL_MINUTES` (padrão 1: confere os perfis a cada minuto), `NEWS_MAX_PER_CHECK` (8 novas por perfil por ciclo), `NEWS_MAX_VIDEO_MB` (150),
 `NEWS_KEEP_DAYS` (14; notícias não aprovadas mais velhas são apagadas junto com a mídia).
 Ao adicionar um perfil você escolhe quantas publicações antigas importar (0 a 20); as próximas chegam sozinhas.
 **O servidor precisa ficar ligado 24 horas** para monitorar: planos grátis de hospedagem que "dormem" não servem.
