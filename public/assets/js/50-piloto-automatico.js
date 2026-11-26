@@ -54,7 +54,7 @@ function apTitle(h){
 function apReset(){try{busy=false;EXP.on=false;setBtns(false)}catch{}PUBGO=false;P.busy=false;try{$('pgo').disabled=false}catch{}}
 // IA olha as fotos: (1) devolve para revisão se estiver muito poluída; (2) guarda quanto cortar do rodapé (assinatura de outra página)
 async function apVision(it){
- if(!$('avis').checked)return it;
+ if(!$('avis').checked||it.reviewOk)return it;   // já revisada e aprovada por você: não pergunta de novo
  let v;try{v=await nJ('/api/news/items/'+it.id+'/vision','POST',{})}catch{return it}
  const used=pickMedia(v),bad=used.map(i=>(v.vision||{})[i]).find(x=>x&&x.polluted);
  if(bad){
@@ -108,6 +108,7 @@ async function apTick(){
   return}
  const max=Math.max(0,Number($('amax').value)||0);AP.sent=AP.sent.filter(t=>Date.now()-t<3600e3);   // 0 = sem limite
  if(max>0&&AP.sent.length>=max){const w=Math.ceil((AP.sent[0]+3600e3-Date.now())/60000);apStat('Limite de '+max+'/hora atingido. Volta a postar em ~'+w+' min.');return}
+ if(AP.sent.length&&Date.now()-AP.sent[AP.sent.length-1]<60e3){apStat('Ligado. Respeitando 1 min entre posts…');return}
  if(!AP.sel.length){apStat('Escolha pelo menos uma conta.');return}
  let list;try{list=await PJ('/api/news/items?tab=aprovadas&limit=200')}catch(e){apStat('Sem conexão com o servidor; tentando de novo…');return}
  const cand=list.slice().reverse().filter(i=>!i.job&&i.stage!=='processando'&&i.ai&&i.ai.headline&&!AP.fail.has(i.id));
