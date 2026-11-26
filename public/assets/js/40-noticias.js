@@ -122,6 +122,7 @@ function itemCard(it){
  btn(bar,'Editar',1,()=>{ed.hidden=!ed.hidden});
  if(it.status==='pendente')btn(bar,'Gerador',1,()=>newsOpen(it.id));
  if(it.status==='aprovada')btn(ex,'Voltar para pendente',1,()=>nact(it.id,'reopen'));
+ if(it.stage==='processando')btn(ex,'Destravar e reprocessar',0,()=>nact(it.id,'reprocess'));
  if(it.status!=='rejeitada'&&it.stage!=='processando')btn(ex,'Reescrever com IA',1,()=>{if(confirm('Reescrever de novo? As suas edições nesta notícia serão substituídas.'))nact(it.id,'reprocess')});
  if(!ms.length&&it.stage!=='processando')btn(bar,'Buscar mídia',0,async function(){this.disabled=true;this.textContent='Buscando…';try{await nJ('/api/news/items/'+it.id+'/refetch','POST')}catch(e){alert(e.message)}newsLoadItems(true)});
  if(ms.some(x=>x.type==='photo'))btn(ex,'✨ Melhorar fotos',1,()=>newsUp(it));

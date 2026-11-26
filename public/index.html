@@ -173,8 +173,9 @@
  <div class="col">
  <div class="panel" id="apanel"><h2>Piloto automático</h2>
   <div class="hint">Captura e reescrita já acontecem sozinhas no servidor. Com o piloto ligado, toda notícia que <b>você aprovar</b> é montada no card, exportada e publicada na Publer, sem mais cliques. A aba do VYRAL precisa ficar aberta.</div>
-  <div class="f"><div><label>Modelo do card</label><select id="amdl"></select></div><div><label>Máximo de posts por hora</label><input type="number" id="amax" min="1" max="30" value="4"></div></div>
+  <div class="f"><div><label>Modelo do card</label><select id="amdl"></select></div><div><label>Máximo de posts por hora (0 = sem limite)</label><input type="number" id="amax" min="0" max="200" value="0"></div></div>
   <div id="aaccs" class="hint">Conecte a Publer na aba Publicar para escolher as contas.</div>
+  <label class="ck"><input type="checkbox" id="aauto"> Aprovar sozinho as notícias que chegam (só as prontas, com foto/vídeo, que são notícia, sem dúvida de checagem e sem repetir outra). Assim o fluxo é: perfil posta → entra → IA reescreve → aprova → publica</label>
   <label class="ck"><input type="checkbox" id="atk"> TikTok: publicar como Público (desmarcado = só eu)</label>
   <label class="ck"><input type="checkbox" id="avis" checked> Checar a imagem com IA: corta assinatura de outra página no rodapé e devolve para revisão se estiver muito poluída</label>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="apilot" type="button">Ligar piloto automático</button><span class="hint" id="astat" style="margin:0"></span></div>

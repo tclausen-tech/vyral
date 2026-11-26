@@ -15,13 +15,15 @@ document.addEventListener('visibilitychange',()=>{if(AP.on){if(!document.hidden)
 async function apSetup(){
  const m=$('amdl');if(!m.options.length){[...$('mdl').options].forEach(o=>{const x=document.createElement('option');x.value=o.value;x.textContent=o.textContent;m.appendChild(x)})}
  const sm=apLS('mdl');m.value=sm&&[...m.options].some(o=>o.value===sm)?sm:$('mdl').value;
- const mx=apLS('max');if(mx)$('amax').value=mx;$('atk').checked=!!apLS('tk');$('avis').checked=apLS('vis')!==false;AP.sel=apLS('sel')||[];
+ const mx=apLS('max2');$('amax').value=mx==null?0:mx;$('atk').checked=!!apLS('tk');$('avis').checked=apLS('vis')!==false;AP.sel=apLS('sel')||[];
  try{P.st=await PJ('/api/publer')}catch{}
+ try{const ns=await PJ('/api/news/state');$('aauto').checked=!!(ns.settings&&ns.settings.autoApprove)}catch{}
  const box=$('aaccs'),accs=(P.st&&P.st.accounts)||[];
  if(!accs.length){box.textContent='Conecte a Publer na aba Publicar para escolher as contas.';return}
  box.innerHTML='<label>Contas onde publicar</label>';
  accs.forEach(a=>{const l=document.createElement('label');l.className='ck';l.innerHTML='<input type="checkbox" value="'+esc(a.id)+'"'+(AP.sel.includes(a.id)?' checked':'')+'> '+esc(provN(a.provider))+' · '+esc(a.name||a.id);l.firstChild.onchange=()=>{AP.sel=[...box.querySelectorAll('input:checked')].map(i=>i.value);apLS('sel',AP.sel)};box.appendChild(l)})}
-$('amdl').onchange=()=>apLS('mdl',$('amdl').value);$('amax').onchange=()=>apLS('max',$('amax').value);$('atk').onchange=()=>apLS('tk',$('atk').checked);$('avis').onchange=()=>apLS('vis',$('avis').checked);
+$('amdl').onchange=()=>apLS('mdl',$('amdl').value);$('amax').onchange=()=>apLS('max2',$('amax').value);$('aauto').onchange=async()=>{try{await nJ('/api/news/settings','PUT',{autoApprove:$('aauto').checked})}catch(e){apSay('Não consegui salvar: '+e.message)}};
+$('atk').onchange=()=>apLS('tk',$('atk').checked);$('avis').onchange=()=>apLS('vis',$('avis').checked);
 function apNets(isVideo,headline){
  const accs=(P.st&&P.st.accounts)||[],nets={};
  for(const id of AP.sel){const a=accs.find(x=>x.id===id);if(!a)continue;const p=a.provider;
@@ -104,8 +106,8 @@ async function apTick(){
  if(AP.busy){ // trava de segurança: se algo ficou preso por muito tempo, solta
   if(Date.now()-AP.since>(AP.vid?20:6)*60e3){apSay('Uma etapa travou; liberando e seguindo para a próxima.');apReset();AP.busy=false}
   return}
- const max=Math.max(1,Number($('amax').value)||4);AP.sent=AP.sent.filter(t=>Date.now()-t<3600e3);
- if(AP.sent.length>=max){const w=Math.ceil((AP.sent[0]+3600e3-Date.now())/60000);apStat('Limite de '+max+'/hora atingido. Volta a postar em ~'+w+' min.');return}
+ const max=Math.max(0,Number($('amax').value)||0);AP.sent=AP.sent.filter(t=>Date.now()-t<3600e3);   // 0 = sem limite
+ if(max>0&&AP.sent.length>=max){const w=Math.ceil((AP.sent[0]+3600e3-Date.now())/60000);apStat('Limite de '+max+'/hora atingido. Volta a postar em ~'+w+' min.');return}
  if(!AP.sel.length){apStat('Escolha pelo menos uma conta.');return}
  let list;try{list=await PJ('/api/news/items?tab=aprovadas&limit=200')}catch(e){apStat('Sem conexão com o servidor; tentando de novo…');return}
  const cand=list.slice().reverse().filter(i=>!i.job&&i.stage!=='processando'&&i.ai&&i.ai.headline&&!AP.fail.has(i.id));
