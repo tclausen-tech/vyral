@@ -35,6 +35,7 @@ function apNets(isVideo,headline){
 const apWait=async(fn,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){if(fn())return true;await new Promise(r=>setTimeout(r,500))}return false};
 const apSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function apUpscale(it){
+ return it;   // desativado de propósito: o piloto automático não gasta Freepik
  if(!UP.on)return it;let ch=false;
  for(let i=0;i<(it.media||[]).length;i++){const m=it.media[i];
   if(m.type!=='photo'||m.hd||(m.width&&Math.min(m.width,m.height||m.width)>=1000))continue;
@@ -75,7 +76,7 @@ async function apCrop(it){
 async function apOne(it){
  const name=(it.ai.headline||'').replace(/\*\*/g,'').slice(0,60),pick=$('amdl').value;
  apStat('Montando: '+name);
- it=await apUpscale(it);
+ // (o piloto NÃO usa mais a Freepik: melhorar foto só no botão manual)
  it=await apVision(it);
  NEWS.items=[it];
  // o modelo escolhido no painel do piloto é SEMPRE o usado
@@ -108,7 +109,8 @@ async function apTick(){
   return}
  const max=Math.max(0,Number($('amax').value)||0);AP.sent=AP.sent.filter(t=>Date.now()-t<3600e3);   // 0 = sem limite
  if(max>0&&AP.sent.length>=max){const w=Math.ceil((AP.sent[0]+3600e3-Date.now())/60000);apStat('Limite de '+max+'/hora atingido. Volta a postar em ~'+w+' min.');return}
- if(AP.sent.length&&Date.now()-AP.sent[AP.sent.length-1]<60e3){apStat('Ligado. Respeitando 1 min entre posts…');return}
+ if(AP.sent.length&&Date.now()-AP.sent[AP.sent.length-1]<15e3){apStat('Ligado. Próximo post em instantes (15 s entre posts)…');return}
+ try{const js=await PJ('/api/jobs');if(js.filter(j=>['executando','fila'].includes(j.status)).length>AP.sel.length){apStat('Ligado. A Publer só aceita 1 post por minuto em cada conta; aguardando liberar…');return}}catch{}
  if(!AP.sel.length){apStat('Escolha pelo menos uma conta.');return}
  let list;try{list=await PJ('/api/news/items?tab=aprovadas&limit=200')}catch(e){apStat('Sem conexão com o servidor; tentando de novo…');return}
  const cand=list.slice().reverse().filter(i=>!i.job&&i.stage!=='processando'&&i.ai&&i.ai.headline&&!AP.fail.has(i.id));
@@ -122,7 +124,7 @@ async function apTick(){
   name=await Promise.race([apOne(it),to]);
   AP.sent.push(Date.now());AP.ok++;apSay('Publicado: '+name);
  }catch(e){if(e.review){apSay('Devolvida para revisão: "'+name+'" — '+e.message);notify(false,'Piloto: precisa da sua revisão',name+' — '+e.message)}else{AP.fail.set(it.id,e.message);apSay('Erro em "'+name+'": '+e.message+' (pulada)');notify(false,'Piloto: notícia pulada',name+' — '+e.message)}apReset()}
- finally{AP.busy=false;P.inboxId=null;apCount();show('news');newsLoadItems(true);apStat(AP.on?'Ligado. Aguardando notícias aprovadas…':'');setTimeout(apTick,3000)}}
+ finally{AP.busy=false;P.inboxId=null;apCount();show('news');newsLoadItems(true);apStat(AP.on?'Ligado. Aguardando notícias aprovadas…':'');setTimeout(apTick,15000)}}
 function apSet(on){
  AP.on=on;apLS('on',on);$('apilot').textContent=on?'Desligar piloto automático':'Ligar piloto automático';$('apilot').className=on?'sec':'';
  clearInterval(AP.t);apKeep(on);

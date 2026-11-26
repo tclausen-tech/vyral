@@ -1,6 +1,6 @@
 // Publer: posts da mesma conta esperam o intervalo e, se a Publer reclamar do horário, tenta de novo.
 const assert = require('assert');
-process.env.PUBLER_GAP_SEC = '1'; process.env.PUBLER_VERIFY_SEC = '1';
+process.env.PUBLER_GAP_SEC = '1'; process.env.PUBLER_RETRY_SEC = '1'; process.env.PUBLER_VERIFY_SEC = '1';
 const calls = []; let n = 0;
 global.fetch = async (url, o) => {
   const m = (o && o.method) || 'GET', u = String(url).replace(/^.*\/api\/v1/, '');

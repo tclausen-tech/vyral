@@ -187,7 +187,7 @@
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
    <div style="flex:1;min-width:200px"><label id="nhl">Adicionar perfil do X</label><input type="text" id="nhandle" placeholder="@usuario ou link do perfil"></div>
    <div><label>Importar as últimas</label><select id="nback"><option value="0">0 (só as novas)</option><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select></div>
-   <button id="nadd" type="button">Adicionar</button></div>
+   <button id="nadd" type="button">Adicionar</button><button id="nsave" type="button" class="sec" title="Guarda a lista de perfis para voltar sozinha depois de um deploy">Salvar fontes para o deploy</button></div>
   <div id="nprof"></div>
   <div><button id="ncheck" class="sec" type="button">Verificar todos agora</button></div>
  </div>
@@ -214,8 +214,8 @@
   <form id="tform" class="tf" autocomplete="off"><div><label>Nome</label><input type="text" id="tn" maxlength="80" required></div><div><label>E-mail</label><input type="text" id="te" inputmode="email" required></div><div><label>Senha inicial</label><input type="password" id="tp" autocomplete="new-password" required></div><div><label>Perfil</label><select id="tr"><option value="membro">Membro</option><option value="admin">Administrador</option></select></div><button type="submit">Criar conta</button></form><div class="err" id="terr"></div></div>
  </div><div class="col">
  <div class="panel"><h2>Equipe</h2><div id="tlist"></div></div>
- <div class="panel"><h2>Manter as contas a cada deploy</h2><div class="hint">O ideal é criar um <b>Volume</b> na hospedagem (Railway: Settings &gt; Volumes, montado em <code>/data</code>, com <code>DATA_DIR=/data</code>). Se ainda não tem, use a cópia abaixo: copie e cole na variável <code>USERS_BACKUP</code> do Railway (Variables). Depois de criar ou mudar contas, copie de novo.</div>
-  <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="sec" id="tbk">Copiar cópia das contas</button></div><div class="hint" id="tbkst"></div></div>
+ <div class="panel"><h2>Manter contas e fontes a cada deploy</h2><div class="hint">O ideal é criar um <b>Volume</b> na hospedagem (Railway: Settings &gt; Volumes, montado em <code>/data</code>, com <code>DATA_DIR=/data</code>). Se ainda não tem, use a cópia abaixo: copie e cole na variável <code>USERS_BACKUP</code> do Railway (Variables). Depois de criar ou mudar contas, copie de novo.</div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="sec" id="tbk">Copiar cópia (contas e fontes)</button></div><div class="hint" id="tbkst"></div></div>
  </div>
 </div>
 <div id="v-pub" class="cv cols" hidden>
