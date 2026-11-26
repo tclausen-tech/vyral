@@ -21,6 +21,7 @@ const srv = http.createServer((req, res) => {
 function part2() {
 const srv2 = http.createServer((req, res) => {
   let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => {
+    if (req.method === 'GET') { res.statusCode = 404; return res.end('{}'); }   // listagem de modelos não suportada neste servidor de teste
     const m = JSON.parse(b).model, mode = srv2.mode;
     if (mode === 'down') { res.statusCode = 503; return res.end('{"error":"x"}'); }
     res.end(JSON.stringify({ choices: [{ message: { content: '{"de":"' + m + '"}' } }] }));
@@ -34,7 +35,7 @@ const srv2 = http.createServer((req, res) => {
   srv2.mode = 'down'; delete require.cache[require.resolve('../lib/ai')]; const ai2 = require('../lib/ai');
   srv2.mode = 'ok-after'; // groq cai, principal responde
   const orig = srv2.listeners('request')[0]; srv2.removeAllListeners('request');
-  srv2.on('request', (req, res) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { if (req.url.startsWith('/groq')) { res.statusCode = 503; return res.end('{}'); } res.end(JSON.stringify({ choices: [{ message: { content: '{"ok":1}' } }] })); }); });
+  srv2.on('request', (req, res) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { if (req.method === 'GET') { res.statusCode = 404; return res.end('{}'); } if (req.url.startsWith('/groq')) { res.statusCode = 503; return res.end('{}'); } res.end(JSON.stringify({ choices: [{ message: { content: '{"ok":1}' } }] })); }); });
   r = await ai2.chatJSON({ system: 's', user: 'u' });
   assert.ok(/^custom:gem$/.test(r.model), 'cai para o principal: ' + r.model);
   console.log('  ok  ia: Groq primeiro e Gemini/principal como reserva'); srv2.close(); part3();
