@@ -43,7 +43,7 @@ $('c9go').onclick=async()=>{
    if(vids.length){
     st.textContent='Baixando o vídeo do tweet…';
     try{const r2=await fetch(MP+encodeURIComponent(vids[0].url));if(!r2.ok)throw new Error((await r2.json().catch(()=>({}))).error||('erro '+r2.status));const bl=await r2.blob();load(k++,mk(bl,0));ok++}
-    catch(e){fail.push('vídeo ('+e.message+')');if(vids[0].thumb){try{const r3=await fetch(MP+encodeURIComponent(vids[0].thumb));if(r3.ok){load(k++,mk(await r3.blob(),0));msg+=' (usei a capa do vídeo)'}}catch(_){}}}
+    catch(e){fail.push('vídeo ('+(/maior que o limite/.test(e.message)?'muito grande: use um vídeo menor ou suba à mão':e.message)+')');if(vids[0].thumb){try{const r3=await fetch(MP+encodeURIComponent(vids[0].thumb));if(r3.ok){load(k++,mk(await r3.blob(),0));msg+=' (usei a capa do vídeo)'}}catch(_){}}}
    }
    for(let i=0;i<nph&&k<3;i++){
     try{
