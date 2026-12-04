@@ -12,14 +12,15 @@ function renderC11(){
  /* etiqueta (campo Categoria) */
  const cat=($('cat').value||'').trim(),pill=document.querySelector('.c11pill');
  let pw=0;pill.style.display=cat?'':'none';
- if(cat){pill.textContent=cat;pill.style.background=col;pill.style.fontSize=C11_FP+'px';pw=Math.round(c11W(c11E(cat),C11_FP,800))+56;pill.style.width=pw+'px'}
+ if(cat){pill.textContent=cat;pill.style.background=col;let fp=C11_FP;pw=Math.round(c11W(c11E(cat),fp,800))+56;const mx=C11_RIGHT-C11_X;if(pw>mx){fp=fp*(mx-56)/(pw-56);pw=mx}pill.style.fontSize=fp+'px';pill.style.width=pw+'px'}
  /* título: 1º parágrafo em negrito (no máx. 2 linhas se for um parágrafo só), demais parágrafos leves; **trecho** fica amarelo */
  const paras=curly($('ttl').value).replace(/\s+$/,'').split('\n'),multi=paras.filter(s=>s.trim()).length>1,lines=[];
  paras.forEach((par,pi)=>{let cur=[];
-  const bold=()=>multi?pi===0:lines.length<2;
+  const bold=()=>multi?pi===0:lines.filter(l=>l.ws.length).length<2;
   const w0=()=>lines.length===0&&cat?C11_RIGHT-(C11_X+pw+19):C11_RIGHT-C11_X;
   par.split(/(\*\*.+?\*\*)/).forEach(seg=>{const h=/^\*\*.+\*\*$/.test(seg);seg.replace(/\*\*/g,'').split(/\s+/).filter(Boolean).forEach(t=>{const w={t,h};
-   const b=bold();if(cur.length&&c11W(c11H(cur.concat(w)),b?C11_FB:C11_FL,b?800:500)>w0()){lines.push({ws:cur,b});cur=[w]}else cur.push(w)})});
+   const b=bold();if(!cur.length&&!lines.length&&cat&&c11W(c11H([w]),b?C11_FB:C11_FL,b?800:500)>w0())lines.push({ws:[],b:true});   /* palavra longa não cabe ao lado da etiqueta: a etiqueta fica sozinha na 1ª linha */
+   if(cur.length&&c11W(c11H(cur.concat(w)),b?C11_FB:C11_FL,b?800:500)>w0()){lines.push({ws:cur,b});cur=[w]}else cur.push(w)})});
   if(cur.length)lines.push({ws:cur,b:bold()})});
  if(!lines.length)lines.push({ws:[],b:true});
  /* posições: a 1ª linha fica ao lado da etiqueta; títulos longos sobem para não passar da borda */
