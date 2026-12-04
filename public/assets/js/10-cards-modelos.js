@@ -128,7 +128,7 @@ function render(){
  [0,1,2].forEach(n=>{$('p'+n).style.display=used[n]?'':'none';{const u=$('up'+n),dm=dims(S[n]);u.style.display=(used[n]&&S[n].el&&!S[n].video)?'flex':'none';$('upb'+n).disabled=!UP.on||UP.busy;$('upi'+n).textContent=dm?'Resolução atual: '+dm[0]+' × '+dm[1]+' px':'';{const q=$('upm'+n);if(!UP.on&&!q.textContent)q.textContent='Falta a chave da Freepik no servidor (FREEPIK_API_KEY no .env).';else if(UP.on&&q.textContent.startsWith('Falta a chave'))q.textContent=''}}$('t'+n).classList.toggle('on',S[n].video&&used[n]);
   $('lb'+n).textContent=(L[n]||'Foto '+(n+1))+' (imagem ou vídeo)'});
  $('layw').style.display=m==='m2'?'none':'';
- $('catw').style.display=(m==='m5'||m==='m6'||m==='m9'||m==='m11')?'none':'';
+ $('catw').style.display=(m==='m5'||m==='m6'||m==='m9')?'none':'';
  $('all').style.display=(S[0].video||S[1].video||S[2].video)?'':'none';
  const ci=document.querySelector('.circ');if(ci)ci.style.top=(547+(H-1080)/2+(HDR.top-181)/2)+'px';
  renderAbs();typeof renderGt==="function"&&renderGt();typeof renderC11==="function"&&renderC11();typeof renderC10==="function"&&renderC10();typeof renderTweet==="function"&&renderTweet();drawAll();fit();
