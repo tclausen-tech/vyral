@@ -26,7 +26,7 @@ function compose(ctx,L,withOver=true,skipVideo=false){
  if(cl){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cl.a.x,cl.a.y,cl.a.w,cl.a.h,cl.r);else ctx.rect(cl.a.x,cl.a.y,cl.a.w,cl.a.h);ctx.clip()}
  const bx=boxes();[3,0,1,2].forEach(i=>{const b=bx[i];if(!b)return;if(skipVideo&&S[b.n??i].video)return;ctx.save();ctx.translate(b.x,b.y);if(b.r){rrPath(ctx,0,0,b.w,b.h,b.r);ctx.clip()}paint(ctx,b.n??i,b.w,b.h,false,b);ctx.restore()});
  ctx.restore();
- if(withOver)ctx.drawImage(L.over,0,0);
+ if(withOver){if(typeof c11Glass==='function')c11Glass(ctx);ctx.drawImage(L.over,0,0)}
 }
 let PUBGO=false;
 function save(bl,ext){if(PUBGO){PUBGO=false;pubSetMedia(bl,'card-uoow-'+Date.now()+'.'+ext);show('pub');return}const a=document.createElement('a');a.download='card-uoow-'+Date.now()+'.'+ext;a.href=URL.createObjectURL(bl);document.body.appendChild(a);a.click();a.remove()}
