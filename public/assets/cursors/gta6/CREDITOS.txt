@@ -1,0 +1,5 @@
+Cursor animado "Grand Theft Auto VI Cursor Set"
+Autor: Cursors-4U.com  (http://www.cursors-4u.com)
+Licença: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) — exige crédito ao autor e NÃO permite uso comercial.
+Palmeira: arte de newt (openclipart.org/artist/newt). Animação feita no editor C4U.
+Aqui os .ani originais (assets-fonte/cursores-gta6) foram convertidos em folhas de sprites PNG (48 px) por tools/ani-para-sprites.py.

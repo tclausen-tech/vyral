@@ -164,7 +164,7 @@ async function handle(req, res) {
   // ---- arquivos do site (css/js): public/assets/*, só leitura e sem sair da pasta ----
   if (m === 'GET' && p.startsWith('/assets/')) {
     const root = path.join(__dirname, 'public', 'assets'), f = path.join(root, path.normalize(decodeURIComponent(p.slice(8))));
-    const mime = { '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' }[path.extname(f).toLowerCase()];
+    const mime = { '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json; charset=utf-8' }[path.extname(f).toLowerCase()];
     if (!f.startsWith(root + path.sep) || !mime || !fs.existsSync(f)) return send(res, 404, { error: 'Arquivo não encontrado.' });
     return serveFile(req, res, f, mime, { 'Cache-Control': 'no-cache' });   // no-cache: o navegador confere se mudou, então atualizações aparecem na hora
   }
