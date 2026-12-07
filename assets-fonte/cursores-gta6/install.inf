@@ -1,0 +1,51 @@
+[Version]
+signature="$CHICAGO$"
+
+[DefaultInstall]
+CopyFiles = Scheme.Cur
+AddReg = Scheme.Reg
+
+[DestinationDirs]
+Scheme.Cur = 10,"Cursors\253451"
+
+[Scheme.Cur]
+gta-6-help_32-48-64.ani
+Grand Theft Auto VI - Pointer_32-48-64.ani
+gta-6-text_32-48-64.ani
+Grand Theft Auto VI Precision_32-48-64.ani
+Grand Theft Auto VI - Working_32-48-64.ani
+gta-6-diagonal-resize-1_32-48-64.ani
+gta-6-diagonal-resize-2_32-48-64.ani
+gta-6-handwriting_32-48-64.ani
+gta-6-horizontal-resize_32-48-64.ani
+Grand Theft Auto VI - Alternate_32-48-64.ani
+gta-6-location_32-48-64.ani
+gta-6-link_32-48-64.ani
+gta-6-person_32-48-64.ani
+Grand Theft Auto VI - Move_32-48-64.ani
+gta-6-vertical-resize_32-48-64.ani
+Grand Theft Auto VI - Unavailable_32-48-64.ani
+gta-6-busy_32-48-64.ani
+
+[Scheme.Reg]
+HKCU,"Control Panel\Cursors","Help",,"%10%\Cursors\253451\gta-6-help_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Arrow",,"%10%\Cursors\253451\Grand Theft Auto VI - Pointer_32-48-64.ani"
+HKCU,"Control Panel\Cursors","IBeam",,"%10%\Cursors\253451\gta-6-text_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Crosshair",,"%10%\Cursors\253451\Grand Theft Auto VI Precision_32-48-64.ani"
+HKCU,"Control Panel\Cursors","AppStarting",,"%10%\Cursors\253451\Grand Theft Auto VI - Working_32-48-64.ani"
+HKCU,"Control Panel\Cursors","SizeNWSE",,"%10%\Cursors\253451\gta-6-diagonal-resize-1_32-48-64.ani"
+HKCU,"Control Panel\Cursors","SizeNESW",,"%10%\Cursors\253451\gta-6-diagonal-resize-2_32-48-64.ani"
+HKCU,"Control Panel\Cursors","NWPen",,"%10%\Cursors\253451\gta-6-handwriting_32-48-64.ani"
+HKCU,"Control Panel\Cursors","SizeWE",,"%10%\Cursors\253451\gta-6-horizontal-resize_32-48-64.ani"
+HKCU,"Control Panel\Cursors","UpArrow",,"%10%\Cursors\253451\Grand Theft Auto VI - Alternate_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Pin",,"%10%\Cursors\253451\gta-6-location_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Hand",,"%10%\Cursors\253451\gta-6-link_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Person",,"%10%\Cursors\253451\gta-6-person_32-48-64.ani"
+HKCU,"Control Panel\Cursors","SizeAll",,"%10%\Cursors\253451\Grand Theft Auto VI - Move_32-48-64.ani"
+HKCU,"Control Panel\Cursors","SizeNS",,"%10%\Cursors\253451\gta-6-vertical-resize_32-48-64.ani"
+HKCU,"Control Panel\Cursors","No",,"%10%\Cursors\253451\Grand Theft Auto VI - Unavailable_32-48-64.ani"
+HKCU,"Control Panel\Cursors","Wait",,"%10%\Cursors\253451\gta-6-busy_32-48-64.ani"
+; The scheme: its name becomes the current scheme (the key's default value,
+; an empty value name), and it lists its cursors in the Pointers tab's order
+HKCU,"Control Panel\Cursors",,,"Grand Theft Auto VI Cursor Set 253451"
+HKCU,"Control Panel\Cursors\Schemes","Grand Theft Auto VI Cursor Set 253451",,"%10%\Cursors\253451\Grand Theft Auto VI - Pointer_32-48-64.ani,%10%\Cursors\253451\gta-6-help_32-48-64.ani,%10%\Cursors\253451\Grand Theft Auto VI - Working_32-48-64.ani,%10%\Cursors\253451\gta-6-busy_32-48-64.ani,%10%\Cursors\253451\Grand Theft Auto VI Precision_32-48-64.ani,%10%\Cursors\253451\gta-6-text_32-48-64.ani,%10%\Cursors\253451\gta-6-handwriting_32-48-64.ani,%10%\Cursors\253451\Grand Theft Auto VI - Unavailable_32-48-64.ani,%10%\Cursors\253451\gta-6-vertical-resize_32-48-64.ani,%10%\Cursors\253451\gta-6-horizontal-resize_32-48-64.ani,%10%\Cursors\253451\gta-6-diagonal-resize-1_32-48-64.ani,%10%\Cursors\253451\gta-6-diagonal-resize-2_32-48-64.ani,%10%\Cursors\253451\Grand Theft Auto VI - Move_32-48-64.ani,%10%\Cursors\253451\Grand Theft Auto VI - Alternate_32-48-64.ani,%10%\Cursors\253451\gta-6-link_32-48-64.ani,%10%\Cursors\253451\gta-6-location_32-48-64.ani,%10%\Cursors\253451\gta-6-person_32-48-64.ani"
