@@ -5,7 +5,6 @@
  if(!window.matchMedia||!matchMedia('(pointer:fine)').matches)return;            // celular/tablet: não faz nada
  const BASE='/assets/cursors/gta6/',SHOW=32,KEY='vyral-cursor-gta',root=document.documentElement;
  let on=true;try{on=localStorage.getItem(KEY)!=='off'}catch(e){}
- const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let man=null,el=null,kind='pointer',frame=0,t0=0,x=-100,y=-100,inside=false,raf=0,ready={};
  const st=document.createElement('style');
  st.textContent='html.gtacur-on,html.gtacur-on *{cursor:none!important}#gtacur{position:fixed;left:0;top:0;width:'+SHOW+'px;height:'+SHOW+'px;pointer-events:none;z-index:2147483647;display:none;will-change:transform;background-repeat:no-repeat}';
@@ -37,7 +36,7 @@
   raf=requestAnimationFrame(tick);
   if(!kind||!inside)return;
   const m=man[kind];
-  if(!still){let n=0;while(now-t0>=m.d[frame]&&n++<m.frames){t0+=m.d[frame];frame=(frame+1)%m.frames}}
+  {let n=0;while(now-t0>=m.d[frame]&&n++<m.frames){t0+=m.d[frame];frame=(frame+1)%m.frames}}   // anima sempre: a opção "reduzir animações" do Windows deixava o cursor parado
   paint();
  }
  function start(){
