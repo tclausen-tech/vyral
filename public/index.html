@@ -35,7 +35,7 @@
   <option value="m9">Tweet – frase de um tweet + fotos (1080 × 1350)</option>
   <option value="m10">Foco Mercado Azul – colunista (1080 × 1350)</option>
   <option value="m11">JAMAP (1080 × 1350)</option></select></div>
- <div id="catw"><label>Categoria</label><input type="text" id="cat" value="CURIOSOS?"></div>
+ <div id="catw"><label>Categoria</label><input type="text" id="cat" value="Categoria da notícia"></div>
 
  <div id="absw" style="display:none;flex-direction:column;gap:10px">
   <div class="hint" style="margin:0"><b>Foco Mercado · colunista.</b> As linhas do título entram em preto sobre a tarja; o que passar do limite de tarjas fica branco, fora da tarja.</div>
@@ -93,7 +93,14 @@
   <div id="lg12o" style="display:none;flex-direction:column;gap:6px"><label>Zoom</label><input type="range" id="lg12z" min="100" max="300" value="100"><label>Horizontal</label><input type="range" id="lg12x" min="0" max="100" value="50"><label>Vertical</label><input type="range" id="lg12y" min="0" max="100" value="50"><button type="button" class="sec" id="lg12r">Voltar ao logo padrão</button></div>
   <div class="hint">Envie uma foto (ex.: do colunista). Ela é recortada em círculo, com a mesma borda preta do logo.</div>
  </div>
- <div><label>Título (Enter pula linha; use **destaque** no gancho)</label><textarea id="ttl">**Zé Felipe deseja bênção a Lula** após reeleição e diz que não fala mais de política</textarea></div>
+ <div id="twxw" style="display:none;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:10px">
+  <label style="font-weight:700">Importar de um tweet (opcional)</label>
+  <div style="display:flex;gap:6px"><input type="text" id="twxurl" placeholder="https://x.com/usuario/status/123…" style="flex:1"><button type="button" class="sec" id="twxgo">Buscar</button></div>
+  <label class="chk"><input type="checkbox" id="twxt" checked> Usar o texto do tweet como título</label>
+  <label class="chk"><input type="checkbox" id="twxm" checked> Trazer as fotos/vídeo do tweet para o card</label>
+  <div class="hint" id="twxst" style="margin:0">Cole o link de um tweet para preencher o título e as fotos de uma vez. Se não quiser, ignore: o modelo funciona como sempre.</div>
+ </div>
+ <div><label>Título (Enter pula linha; use **destaque** no gancho)</label><textarea id="ttl">Escreva aqui o título da notícia e use **asteriscos** para destacar o trecho principal</textarea></div>
  <div><label>Formato</label><select id="fmt"></select></div>
  <div id="layw"><label>Disposição</label><select id="lay"><option value="side">2 lado a lado</option><option value="stack">2 empilhados</option><option value="one">1 só</option></select></div>
  <div><label>Enquadramento</label><select id="fit"><option value="cover">Preencher (corta o excesso)</option><option value="contain">Mostrar inteira (sobra fundo)</option></select></div>
@@ -287,6 +294,7 @@
 <script src="/assets/js/11-cards-exportacao.js"></script>
 <script src="/assets/js/12-modelo-foco-mercado.js"></script>
 <script src="/assets/js/13-modelo-rosa-neon.js"></script>
+<script src="/assets/js/14-uoow-azul-cresce.js"></script>
 <script src="/assets/js/15-modelo-tweet.js"></script>
 <script src="/assets/js/16-modelo-foco-azul.js"></script>
 <script src="/assets/js/17-modelo-foco-manchete.js"></script>
