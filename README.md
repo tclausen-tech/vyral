@@ -182,10 +182,5 @@ Em **Gerador de Conteúdo → Pesquisar na internet**, escreva o assunto em alta
 * Corta assinatura de outra página: no texto (crédito, @perfil, "via", links) e no rodapé da foto (a IA mede quanto cortar).
 * Se a imagem estiver muito poluída, a notícia volta para **Pendentes** com o aviso "Revisar:" para você ajustar na mão. Dá para desligar em "Checar a imagem com IA".
 
-## Melhorar qualidade das imagens (Adobe Firefly)
-Coloque `FIREFLY_CLIENT_ID` e `FIREFLY_CLIENT_SECRET` no `.env`/variáveis do servidor (Adobe Developer Console → API Firefly Services). A foto vai como imagem de referência para o Firefly Image 5, que devolve uma versão em 2,4 MP ou 4 MP. Cada melhoria gasta créditos da sua conta Adobe.
-- No gerador: ao colocar uma foto no card aparece "Melhorar qualidade (Adobe Firefly)" com resolução Alta (2,4 MP) ou Máxima (4 MP) e o tipo (foto, foto com ruído, arte). A imagem melhorada substitui a foto no card.
-- Em Notícias: botão "Melhorar fotos (Adobe Firefly)" troca as fotos baixadas por versões melhoradas (a original fica guardada ao lado, com final .orig).
-
 ## Rodar no seu computador (Windows)
 `bash tools/empacotar-windows.sh` gera o `VYRAL-Windows.zip` (programa + Node.js + ffmpeg). Descompacte, dê dois cliques em `Iniciar-VYRAL.bat` e siga o `LEIA-ME.txt`. Os dados ficam na pasta `dados`, ao lado do programa.

@@ -34,13 +34,6 @@ function apNets(isVideo,headline){
  return nets}
 const apWait=async(fn,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){if(fn())return true;await new Promise(r=>setTimeout(r,500))}return false};
 const apSleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function apUpscale(it){
- return it;   // desativado de propósito: o piloto automático não gasta créditos do Firefly
- if(!UP.on)return it;let ch=false;
- for(let i=0;i<(it.media||[]).length;i++){const m=it.media[i];
-  if(m.type!=='photo'||m.hd||(m.width&&Math.min(m.width,m.height||m.width)>=1000))continue;
-  try{apStat('Melhorando foto '+(i+1)+'…');const {id}=await nJ('/api/upscale','POST',{newsId:it.id,index:i,scale:2,flavor:'photo'});await upWait(id,()=>{});await nJ('/api/upscale/'+id+'/apply','POST',{newsId:it.id,index:i});ch=true}catch(e){apSay('Foto sem upscale: '+e.message)}}
- return ch?await PJ('/api/news/items/'+it.id):it}
 const SMALLW=new Set('de da do das dos a o as os e em no na nos nas com para por que ao aos um uma pra pro'.split(' '));
 function apTitle(h){
  const EMO=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
@@ -76,7 +69,7 @@ async function apCrop(it){
 async function apOne(it){
  const name=(it.ai.headline||'').replace(/\*\*/g,'').slice(0,60),pick=$('amdl').value;
  apStat('Montando: '+name);
- // (o piloto NÃO usa o melhorador (Adobe Firefly): melhorar foto só no botão manual)
+
  it=await apVision(it);
  NEWS.items=[it];
  // o modelo escolhido no painel do piloto é SEMPRE o usado
