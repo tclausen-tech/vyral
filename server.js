@@ -34,7 +34,7 @@ if (process.argv.includes('--check')) {   // node server.js --check  (ou: npm ru
 }
 // confere se todos os arquivos do projeto subiram (erro comum ao enviar para o GitHub: a pasta lib/ ou public/ ficar de fora)
 {
-  const need = ['lib/store.js', 'lib/jobs.js', 'lib/media.js', 'lib/news.js', 'lib/ai.js', 'lib/auth.js', 'lib/http.js', 'lib/xsource.js', 'lib/articles.js', 'lib/tweet.js', 'lib/publer.js', 'lib/firefly.js', 'lib/check.js', 'public/index.html', 'public/assets/css/app.css', 'public/assets/js/00-base-navegacao.js'];
+  const need = ['lib/store.js', 'lib/jobs.js', 'lib/media.js', 'lib/news.js', 'lib/ai.js', 'lib/auth.js', 'lib/http.js', 'lib/xsource.js', 'lib/articles.js', 'lib/tweet.js', 'lib/publer.js', 'lib/check.js', 'public/index.html', 'public/assets/css/app.css', 'public/assets/js/00-base-navegacao.js'];
   const miss = need.filter((f) => !fs.existsSync(path.join(__dirname, f)));
   if (miss.length) {
     console.error('\nERRO: faltam arquivos do projeto nesta pasta (' + __dirname + '):\n  - ' + miss.join('\n  - ') + '\nIsso acontece quando as pastas "lib" e/ou "public" não foram enviadas ao GitHub. Envie o projeto completo (as pastas lib e public ficam ao lado do server.js) e faça o deploy de novo.\n');
@@ -50,7 +50,6 @@ const ai = require('./lib/ai');
 const auth = require('./lib/auth');
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
-const firefly = require('./lib/firefly');
 const research = require('./lib/research');
 const render = require('./lib/render');
 
@@ -246,22 +245,6 @@ async function handle(req, res) {
       return send(res, 200, r.data);
     }
 
-    // ---- melhorar imagem (Adobe Firefly): tarefa em segundo plano; o navegador consulta o andamento ----
-    if (m === 'GET' && p === '/api/upscale/info') return send(res, 200, { enabled: firefly.enabled() });
-    if (m === 'POST' && p === '/api/upscale') {
-      const b = await readJson(req, 14e6); let buf;
-      if (b.newsId !== undefined) { const f = news.mediaFile(String(b.newsId), b.index); if (!f) return send(res, 404, { error: 'Foto não encontrada.' }); buf = fs.readFileSync(f.file); }
-      else { const mt = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/s.exec(String(b.image || '')); if (!mt) return send(res, 400, { error: 'Envie uma imagem JPG, PNG ou WebP.' }); buf = Buffer.from(mt[2], 'base64'); }
-      if (!firefly.enabled()) return send(res, 400, { error: 'As chaves do Adobe Firefly não estão configuradas (FIREFLY_CLIENT_ID e FIREFLY_CLIENT_SECRET no servidor).' });
-      return send(res, 200, { id: firefly.start(buf, { scale: b.scale, flavor: b.flavor }) });
-    }
-    if ((mm = /^\/api\/upscale\/([a-f0-9]{16})(?:\/(image|apply))?$/.exec(p))) {
-      const j = firefly.get(mm[1]); if (!j) return send(res, 404, { error: 'Tarefa não encontrada (ou expirou). Tente de novo.' });
-      if (m === 'GET' && !mm[2]) return send(res, 200, { status: j.status, error: j.error });
-      if (j.status !== 'PRONTO') return send(res, 409, { error: 'A imagem ainda não está pronta.' });
-      if (m === 'GET' && mm[2] === 'image') { res.writeHead(200, { 'Content-Type': j.mime, 'Cache-Control': 'private, no-store' }); return res.end(j.buf); }
-      if (m === 'POST' && mm[2] === 'apply') { const b = await readJson(req); return send(res, 200, news.replaceMedia(String(b.newsId), b.index, j.buf, j.mime)); }
-    }
     // ---- notícias capturadas ----
     if (m === 'POST' && p === '/api/news/delete') { const b = await readJson(req); if (!b.all && !Array.isArray(b.ids)) return send(res, 400, { error: 'Informe ids ou all.' }); return send(res, 200, news.removeMany({ ids: b.ids, all: !!b.all, tab: b.tab })); }
     if (m === 'GET' && p === '/api/news/state') return send(res, 200, news.state());

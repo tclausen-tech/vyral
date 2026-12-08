@@ -18,5 +18,4 @@
 | `research.js` | Pesquisa na internet → manchete, legenda e imagens |
 | `safefetch.js` | Busca externa segura (anti-SSRF) |
 | `ai.js` | Cliente de IA compatível com OpenAI (Gemini etc.) |
-| `freepik.js` | Melhora de imagem (upscale) |
 | `check.js` | Diagnóstico de `.env` (`npm run check`) |
