@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "check": "node server.js --check",
-    "test": "node tests/unit.js && node tests/ai-fallback.js && node tests/ia-groq.js && node tests/tweet.js && node tests/articles.js && node tests/contas.js && node tests/fila-noticias.js && node tests/publer-intervalo.js && node tests/cursor.js",
+    "test": "node tests/unit.js && node tests/ai-fallback.js && node tests/ia-groq.js && node tests/tweet.js && node tests/articles.js && node tests/contas.js && node tests/fila-noticias.js && node tests/publer-intervalo.js && node tests/cursor.js && node tests/firefly.js",
     "simular": "node -e \"process.env.PUBLISH_MODE='mock';require('./server.js')\""
   },
   "engines": {

@@ -26,7 +26,7 @@ data/               (criada sozinha) dados do sistema. Em hospedagem, use DATA_D
 | Artes/medidas dos modelos de card (m1–m10) | `app.css` (regras `#card…`) + `js/10-cards-modelos.js` |
 | Exportar JPG/MP4 | `js/11-cards-exportacao.js` (modo rápido no servidor + gravação como reserva) e `lib/render.js` (ffmpeg) |
 | Modelo Foco Mercado / Rosa Neon / JAMAP | `js/12-…`, `js/13-…` e `js/17-modelo-foco-manchete.js` (JAMAP = m11, 1080×1350, medidas do PSD; `**trecho**` do título vira bloco amarelo) e `js/15-modelo-tweet.js` (Tweet = m9; dados via `POST /api/tweet`, `lib/tweet.js`) e `js/16-modelo-foco-azul.js` (Foco Mercado Azul = m10, 1080×1350: foto no topo até 960 px, degradê azul-marinho, colunista, chapéu = campo Categoria) |
-| Melhorar imagem (Freepik) | `js/20-…` + `lib/freepik.js` + rotas `/api/upscale` em `server.js` |
+| Melhorar imagem (Adobe Firefly) | `js/20-…` + `lib/firefly.js` + rotas `/api/upscale` em `server.js` |
 | Publicar (Publer) | `js/30-publicar.js` + `lib/publer.js` + `lib/jobs.js` |
 | Notícias capturadas, aprovação | `js/40-noticias.js` + `lib/news.js` + `lib/xsource.js` (posts do X) + `lib/articles.js` (links de notícia colados) |
 | Avisos (som e alerta) | `js/41-avisos.js` |
@@ -56,7 +56,7 @@ Os `.js` de `assets/js` são scripts clássicos que **compartilham as mesmas var
 * `/assets/*` só serve css/js/imagens dentro de `public/assets` e só para quem está logado.
 
 ## Hospedagem
-Tudo roda no servidor. Nada usa `localhost`. Defina `BASE_URL` (https), `DATA_DIR` (volume persistente), `SETUP_KEY`, `TOKEN_ENC_KEY`, `CRON_KEY` e as chaves (`AI_API_KEY`, `FREEPIK_API_KEY`). Veja `HOSPEDAGEM.md`.
+Tudo roda no servidor. Nada usa `localhost`. Defina `BASE_URL` (https), `DATA_DIR` (volume persistente), `SETUP_KEY`, `TOKEN_ENC_KEY`, `CRON_KEY` e as chaves (`AI_API_KEY`, `FIREFLY_CLIENT_ID`, `FIREFLY_CLIENT_SECRET`). Veja `HOSPEDAGEM.md`.
 
 ## Antes de publicar uma mudança
 1. `npm run check` (confere se os arquivos subiram)
