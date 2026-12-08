@@ -1,4 +1,4 @@
-/* ---------- melhorar imagem (Freepik) ---------- */
+/* ---------- melhorar imagem (Adobe Firefly) ---------- */
 fetch('/api/upscale/info').then(r=>r.json()).then(j=>{UP.on=!!j.enabled;render()}).catch(()=>{});
 async function upPrep(f){
  const url=URL.createObjectURL(f),i=await new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>no(new Error('Não consegui ler a imagem.'));m.src=url});
@@ -6,7 +6,7 @@ async function upPrep(f){
  if(f.size<7e6&&big<=3000&&/^image\/(jpeg|png|webp)$/.test(f.type)){URL.revokeObjectURL(url);return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)})}
  const k=Math.min(1,2500/big),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.92)}
 async function upWait(id,say){
- const T0=Date.now(),L={ENVIADO:'Enviando…',CREATED:'Na fila da Freepik…',IN_PROGRESS:'Melhorando a imagem…'};
+ const T0=Date.now(),L={ENVIADO:'Enviando…',CREATED:'Na fila da Adobe…',IN_PROGRESS:'Melhorando a imagem…'};
  for(;;){await new Promise(r=>setTimeout(r,2500));
   if(Date.now()-T0>6*60e3)throw new Error('Demorou demais. Tente de novo.');
   const j=await PJ('/api/upscale/'+id);
@@ -25,7 +25,7 @@ async function upCard(n){
 async function newsUp(it){
  const ps=(it.media||[]).map((m,i)=>[m,i]).filter(([m])=>m.type==='photo'&&!m.hd);
  if(!ps.length){nmsg('As fotos desta notícia já foram melhoradas.');return}
- if(!UP.on){nmsg('Falta a chave da Freepik no servidor (FREEPIK_API_KEY no .env).',true);return}
+ if(!UP.on){nmsg('Faltam as chaves do Adobe Firefly no servidor (FIREFLY_CLIENT_ID / FIREFLY_CLIENT_SECRET).',true);return}
  try{let k=0;for(const [m,i] of ps){k++;const say=t=>nmsg('Foto '+k+' de '+ps.length+': '+t);say('enviando…');
    const {id}=await nJ('/api/upscale','POST',{newsId:it.id,index:i,scale:2,flavor:'photo'});await upWait(id,say);
    await nJ('/api/upscale/'+id+'/apply','POST',{newsId:it.id,index:i})}
