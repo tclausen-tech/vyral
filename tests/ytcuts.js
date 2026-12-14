@@ -14,7 +14,7 @@ if(a.includes('--write-subs')){
   const ev=[];for(let i=0;i<100;i++)ev.push({tStartMs:i*3000,dDurationMs:2800,segs:[{utf8:'Frase número '+i+(i%4===3?'.':'')+'\\n'}]});
   fs.writeFileSync(o.replace('%(ext)s','pt.json3').replace('%(id)s',id),JSON.stringify({events:ev}));
   console.log(JSON.stringify({id,title:'Vídeo de teste',duration:300,channel:'Canal',thumbnail:'https://x/t.jpg',live_status:'not_live',chapters:id==='COMCAPITULO'?[{start_time:0,title:'Abertura'},{start_time:120,title:'Debate'}]:null}));process.exit(0)}
-const r=spawnSync('ffmpeg',['-y','-f','lavfi','-i','testsrc=duration=2:size=320x180:rate=15','-pix_fmt','yuv420p',o]);process.exit(r.status)
+if(a.includes('-x')){const r=spawnSync('ffmpeg',['-y','-f','lavfi','-i','sine=frequency=300:duration=70',o.replace('%(ext)s','mp3')]);process.exit(r.status)}\nconst r=spawnSync('ffmpeg',['-y','-f','lavfi','-i','testsrc=duration=2:size=320x180:rate=15','-pix_fmt','yuv420p',o]);process.exit(r.status)
 `, { mode: 0o755 });
 process.env.YTDLP_PATH = stub;
 const yt = require('../lib/ytcuts'), ai = require('../lib/ai');
@@ -54,9 +54,17 @@ const wait = async (id) => { for (let i = 0; i < 400; i++) { const j = yt.getJob
   const orig = ai.chatJSON; ai.chatJSON = async () => { throw new Error('IA fora'); };
   const j3 = await wait(yt.startAnalyze('https://youtu.be/SEMIA0000AA')); assert.strictEqual(j3.result.origem, 'pausas'); assert.ok(j3.result.clips.length >= 1 && j3.result.iaErro); ai.chatJSON = orig;
   // erros amigáveis
-  const e1 = await wait(yt.startAnalyze('https://youtu.be/SEMLEGENDA1')); assert.strictEqual(e1.status, 'erro'); assert.ok(e1.semLegenda && /legenda/.test(e1.error));
+  const e1 = await wait(yt.startAnalyze('https://youtu.be/SEMLEGENDA1')); assert.strictEqual(e1.status, 'erro'); assert.ok(e1.semLegenda && /GROQ_API_KEY/.test(e1.error));
   const e2 = await wait(yt.startAnalyze('https://youtu.be/AOVIVO00001')); assert.ok(/ainda está no ar/.test(e2.error));
   const e3 = await wait(yt.startAnalyze('https://youtu.be/BLOQUEADO11')); assert.ok(/bloqueou este servidor/.test(e3.error));
+  // sem legenda + chave de transcrição: baixa o áudio, manda ao Whisper (simulado) e analisa como qualquer outro vídeo
+  process.env.GROQ_API_KEY = 'gsk_teste'; const realFetch = global.fetch; let wcalls = 0, wlang = '';
+  global.fetch = async (u, o) => { if (!/\/audio\/transcriptions$/.test(String(u))) return realFetch(u, o); wcalls++; wlang = o.body.get('language'); assert.ok(o.body.get('file').size > 1000, 'áudio enviado'); assert.strictEqual(o.body.get('model'), 'whisper-large-v3-turbo');
+    const seg = []; for (let i = 0; i < 14; i++) seg.push({ start: i * 5, end: i * 5 + 4.5, text: ' Fala transcrita número ' + i + '. ', no_speech_prob: 0.01 }); seg.push({ start: 70, end: 71, text: '', no_speech_prob: 0.9 });
+    return new Response(JSON.stringify({ segments: seg }), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
+  const w = await wait(yt.startAnalyze('https://youtu.be/SEMLEGENDA1')); global.fetch = realFetch; delete process.env.GROQ_API_KEY;
+  assert.strictEqual(w.status, 'ok', w.error); assert.strictEqual(wcalls, 1); assert.strictEqual(wlang, 'pt'); assert.strictEqual(w.result.meta.lang, 'transcrito do áudio');
+  assert.strictEqual(w.result.transcript.length, 14); assert.ok(w.result.clips.length >= 1);
   assert.throws(() => yt.startAnalyze('https://exemplo.com/x'), /link do YouTube/);
   // gerar corte (baixa só o trecho, converte com ffmpeg)
   assert.throws(() => yt.startClip('id inválido!', 0, 50), /inválido/); assert.throws(() => yt.startClip('ABCDEFGHIJK', 0, 1000), /entre 3 e 300/);
