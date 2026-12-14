@@ -81,10 +81,11 @@
  </div>
  <div id="c11w" style="display:none;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:10px">
   <label style="font-weight:700">Modelo JAMAP</label>
-  <div class="hint" style="margin:0">O campo <b>Categoria</b> vira a etiqueta amarela ao lado da primeira linha (vazio = sem etiqueta). No <b>Título</b>, as 2 primeiras linhas ficam em negrito e o restante em texto leve; se preferir, pule uma linha (Enter) e o que vier depois fica leve. O que estiver entre <b>**asteriscos**</b> fica amarelo.</div>
+  <div class="hint" style="margin:0">O campo <b>Categoria</b> vira a etiqueta amarela ao lado da primeira linha (vazio = sem etiqueta). No <b>Título</b>, as 2 primeiras linhas ficam em negrito e o restante em texto leve; se preferir, pule uma linha (Enter) e o que vier depois fica leve. Se o texto ficar mal quebrado, clique em <b>✨ DIAGRAMAÇÃO TEXTO</b>: ele escolhe o trecho em negrito e refaz as quebras de linha sozinho (e continua refazendo enquanto você edita). O que estiver entre <b>**asteriscos**</b> fica amarelo.</div>
   <div><label>Cor de destaque (etiqueta, texto e barra)</label><input type="color" id="c11col" value="#ffb400" style="width:100%;height:36px;padding:2px"></div>
   <div><label>Selo vertical em vidro (deixe vazio para esconder)</label><input type="text" id="c11tag" value="jamap.com.br" maxlength="40"></div>
   <div><label>Logo (opcional; o padrão fica no canto superior esquerdo)</label><input type="file" id="c11logo" accept="image/*"></div>
+  <button type="button" class="sec" id="c11dg" title="Reconstrói a quebra de linhas e escolhe o trecho em negrito: sem linha terminando em 'da'/'de', sem palavra sozinha no fim, números colados à unidade.">✨ DIAGRAMAÇÃO TEXTO</button>
   <div style="display:flex;gap:8px"><button type="button" class="sec" id="c11nl">Esconder logo</button><button type="button" class="sec" id="c11lr" style="display:none">Voltar ao logo padrão</button></div>
  </div>
  <div id="lg12w" style="display:none;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:10px">
@@ -298,6 +299,7 @@
 <script src="/assets/js/14-uoow-azul-cresce.js"></script>
 <script src="/assets/js/15-modelo-tweet.js"></script>
 <script src="/assets/js/16-modelo-foco-azul.js"></script>
+<script src="/assets/js/17a-diagramacao-texto.js"></script>
 <script src="/assets/js/17-modelo-foco-manchete.js"></script>
 <script src="/assets/js/21-midia-corte-video.js"></script>
 <script src="/assets/js/22-midia-pb.js"></script>

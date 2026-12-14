@@ -14,22 +14,25 @@ function renderC11(){
  let pw=0;pill.style.display=cat?'':'none';
  if(cat){pill.textContent=cat;pill.style.background=col;let fp=C11_FP;pw=Math.round(c11W(c11E(cat),fp,800))+56;const mx=C11_RIGHT-C11_X;if(pw>mx){fp=fp*(mx-56)/(pw-56);pw=mx}pill.style.fontSize=fp+'px';pill.style.width=pw+'px'}
  /* título: 1º parágrafo em negrito (no máx. 2 linhas se for um parágrafo só), demais parágrafos leves; **trecho** fica amarelo */
- const paras=curly($('ttl').value).replace(/\s+$/,'').split('\n'),multi=paras.filter(s=>s.trim()).length>1,lines=[];
- paras.forEach((par,pi)=>{let cur=[];
+ const paras=curly($('ttl').value).replace(/\s+$/,'').split('\n'),multi=paras.filter(s=>s.trim()).length>1;let lines=[],sc=1;
+ if(C11.smart&&typeof c11Diag==='function'){
+  const ws=[];paras.forEach((par,pi)=>par.split(/(\*\*.+?\*\*)/).forEach(seg=>{const h=/^\*\*.+\*\*$/.test(seg);seg.replace(/\*\*/g,'').split(/\s+/).filter(Boolean).forEach(t=>ws.push({t,h,p:pi}))}));
+  for(const s of [1,.9,.82]){sc=s;lines=c11Diag(ws,{W:C11_RIGHT-C11_X,w0:C11_RIGHT-(C11_X+pw+19),cat:!!cat,wd:(U,b)=>U.map(u=>c11W(c11H(u.ws),(b?C11_FB:C11_FL)*s,b?700:400)),sp:b=>c11W('&nbsp;',(b?C11_FB:C11_FL)*s,b?700:400)});if(lines.filter(l=>l.ws.length).length<=5)break}}   /* título muito longo: reduz a fonte até caber em 5 linhas */
+ else paras.forEach((par,pi)=>{let cur=[];
   const bold=()=>multi?pi===0:lines.filter(l=>l.ws.length).length<2;
   const w0=()=>lines.length===0&&cat?C11_RIGHT-(C11_X+pw+19):C11_RIGHT-C11_X;
   par.split(/(\*\*.+?\*\*)/).forEach(seg=>{const h=/^\*\*.+\*\*$/.test(seg);seg.replace(/\*\*/g,'').split(/\s+/).filter(Boolean).forEach(t=>{const w={t,h};
-   const b=bold();if(!cur.length&&!lines.length&&cat&&c11W(c11H([w]),b?C11_FB:C11_FL,b?800:500)>w0())lines.push({ws:[],b:true});   /* palavra longa não cabe ao lado da etiqueta: a etiqueta fica sozinha na 1ª linha */
-   if(cur.length&&c11W(c11H(cur.concat(w)),b?C11_FB:C11_FL,b?800:500)>w0()){lines.push({ws:cur,b});cur=[w]}else cur.push(w)})});
+   const b=bold();if(!cur.length&&!lines.length&&cat&&c11W(c11H([w]),b?C11_FB:C11_FL,b?700:400)>w0())lines.push({ws:[],b:true});   /* palavra longa não cabe ao lado da etiqueta: a etiqueta fica sozinha na 1ª linha */
+   if(cur.length&&c11W(c11H(cur.concat(w)),b?C11_FB:C11_FL,b?700:400)>w0()){lines.push({ws:cur,b});cur=[w]}else cur.push(w)})});
   if(cur.length)lines.push({ws:cur,b:bold()})});
  if(!lines.length)lines.push({ws:[],b:true});
  /* posições: a 1ª linha fica ao lado da etiqueta; títulos longos sobem para não passar da borda */
- let span=40;lines.forEach((l,k)=>{if(k)span+=C11_STEP[(lines[k-1].b?'b':'l')+(l.b?'b':'l')]});
+ let span=40;lines.forEach((l,k)=>{if(k)span+=C11_STEP[(lines[k-1].b?'b':'l')+(l.b?'b':'l')]*sc});
  let T=C11_T;if(T+span+40>1302)T=1302-span-40;
  pill.style.top=T+'px';
  let cy=T+40;
- lines.forEach((l,k)=>{if(k)cy+=C11_STEP[(lines[k-1].b?'b':'l')+(l.b?'b':'l')];
-  const fs=l.b?C11_FB:C11_FL,d=document.createElement('div');d.className='c11l'+(l.b?' b':' r');
+ lines.forEach((l,k)=>{if(k)cy+=C11_STEP[(lines[k-1].b?'b':'l')+(l.b?'b':'l')]*sc;
+  const fs=(l.b?C11_FB:C11_FL)*sc,d=document.createElement('div');d.className='c11l'+(l.b?' b':' r');
   d.style.cssText='left:'+(k===0&&cat?C11_X+pw+19:C11_X)+'px;top:'+(cy-fs/2).toFixed(1)+'px;font-size:'+fs+'px';d.innerHTML=c11H(l.ws);box.appendChild(d)});
  const bar=document.querySelector('.c11bar');bar.style.top=(T-1)+'px';bar.style.height=(span+42)+'px';bar.style.background=col;
  /* selo de vidro (blur) + logo */
@@ -48,5 +51,6 @@ function c11Glass(ctx){const g=C11.g;if(!g||$('mdl').value!=='m11')return;
 ['c11col','c11tag','ttl','cat'].forEach(i=>$(i).addEventListener('input',render));
 $('c11logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{C11.own=r.result;C11.none=false;render()};r.readAsDataURL(f)});
 $('c11lr').onclick=()=>{C11.own='';C11.none=false;$('c11logo').value='';render()};
+$('c11dg').onclick=()=>{C11.smart=!C11.smart;const b=$('c11dg');b.textContent=C11.smart?'✨ DIAGRAMAÇÃO TEXTO: LIGADA (clique para desligar)':'✨ DIAGRAMAÇÃO TEXTO';b.classList.toggle('on',C11.smart);render()};
 $('c11nl').onclick=()=>{C11.none=!C11.none;$('c11nl').textContent=C11.none?'Mostrar logo':'Esconder logo';render()};
-Promise.all(["500 20px Montserrat","800 20px Montserrat","600 20px Poppins"].map(f=>document.fonts.load(f))).then(()=>render()).catch(()=>{});
+Promise.all(["400 20px Montserrat","700 20px Montserrat","800 20px Montserrat","600 20px Poppins"].map(f=>document.fonts.load(f))).then(()=>render()).catch(()=>{});
