@@ -193,7 +193,7 @@
   <div class="blk">
    <div class="bh"><h3>Link do YouTube</h3></div>
    <div class="bt" style="flex-wrap:nowrap"><input type="text" id="ytu" placeholder="Cole o link de uma live ou vídeo do YouTube"><button id="ytgo">Analisar</button></div>
-   <div class="hint" id="yts">A IA lê a transcrição, marca os tópicos e sugere os melhores cortes de 30 a 120 s. O vídeo só é baixado quando você pedir o corte.</div>
+   <div class="hint" id="yts">A IA lê a transcrição, marca os tópicos e sugere os melhores cortes de 30 a 120 s, cobrindo o vídeo inteiro. O vídeo só é baixado quando você pedir o corte.</div>
    <div class="hint" id="ytsys" style="color:var(--volt)"></div>
   </div>
   <div class="blk" id="ytv" hidden>
@@ -205,8 +205,8 @@
  </div><div class="col">
   <div class="blk" id="ytc" hidden>
    <div class="bh"><h3>Cortes sugeridos <span id="ytcn" class="hint"></span></h3>
-    <div class="bt"><select id="ytso" title="Ordem"><option value="nota">Melhores primeiro</option><option value="tempo">Ordem do vídeo</option></select></div></div>
-   <div class="bt" style="align-items:center"><label style="margin:0">Modelo do card</label><select id="ytmd" style="max-width:260px"></select><button id="ytall" class="sec">Gerar os selecionados</button></div>
+    <div class="bt"><select id="ytso" title="Ordem"><option value="tempo">Ordem do vídeo</option><option value="nota">Melhores primeiro</option></select></div></div>
+   <div class="bt" style="align-items:center"><label style="margin:0">Modelo do card</label><select id="ytmd" style="max-width:260px"></select><button id="ytsa" class="sec">Marcar todos</button><button id="ytall" class="sec">Gerar os selecionados</button></div>
    <div id="ytcl" class="ytcl"></div>
   </div>
   <div class="blk" id="ytx" hidden><div class="bh"><h3>Transcrição</h3></div><input type="text" id="ytq" placeholder="Buscar na transcrição…"><div id="ytxt" class="ytxt"></div></div>
