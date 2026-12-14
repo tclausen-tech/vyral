@@ -28,10 +28,10 @@ function d11Block(U,a,b,W,wd,sp,bold){
    w+=wd[a+i]+(i<j-1?sp:0);
    if(w>W&&i<j-1)break;
    const last=j===n,slack=Math.max(0,(W-w)/W);
-   let c=slack*slack*(last?120:1000)+260;                     // 260 = custo por linha (menos linhas é melhor)
+   let c=slack*slack*(last?120:bold?3000:1000)+260;       // negrito: buraco no fim da linha é bem pior                     // 260 = custo por linha (menos linhas é melhor)
    if(w>W)c+=1e7;                                             // palavra maior que a linha (não há o que fazer)
    if(last&&w<.32*W&&n>1&&j-i<n)c+=1400;                      // palavra/frase órfã na última linha
-   if(!last){const e=d11End(U[a+j-1]);c+=e===2?1e5:e===1?50:0}
+   if(!last){const e=d11End(U[a+j-1]);c+=e===2?(bold?250:1e5):e===1?50:0}      // no negrito, "da" no fim da linha é melhor que um buraco
    if(f[i]+c<f[j]){f[j]=f[i]+c;from[j]=i}
   }
  }
