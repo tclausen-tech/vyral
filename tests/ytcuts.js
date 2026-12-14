@@ -1,0 +1,69 @@
+// Cortes do YouTube: link, legenda json3, ajuste dos cortes e o fluxo inteiro com um "yt-dlp" de mentira (o YouTube não é acessado).
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ytc-'));
+process.env.DATA_DIR = tmp;
+const stub = path.join(tmp, 'yt-dlp-fake.js');
+fs.writeFileSync(stub, `#!/usr/bin/env node
+const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
+const a=process.argv.slice(2),url=a[a.length-1],id=url.split('v=')[1],o=a[a.indexOf('-o')+1];
+if(a.includes('--version')){console.log('2026.12.12');process.exit(0)}
+if(id==='BLOQUEADO11'){console.error("ERROR: [youtube] Sign in to confirm you're not a bot");process.exit(1)}
+if(a.includes('--write-subs')){
+  if(id==='SEMLEGENDA1'){console.log(JSON.stringify({id,title:'Sem legenda',duration:300,live_status:'not_live'}));process.exit(0)}
+  if(id==='AOVIVO00001'){console.log(JSON.stringify({id,title:'Live',duration:0,live_status:'is_live'}));process.exit(0)}
+  const ev=[];for(let i=0;i<100;i++)ev.push({tStartMs:i*3000,dDurationMs:2800,segs:[{utf8:'Frase número '+i+(i%4===3?'.':'')+'\\n'}]});
+  fs.writeFileSync(o.replace('%(ext)s','pt.json3').replace('%(id)s',id),JSON.stringify({events:ev}));
+  console.log(JSON.stringify({id,title:'Vídeo de teste',duration:300,channel:'Canal',thumbnail:'https://x/t.jpg',live_status:'not_live',chapters:id==='COMCAPITULO'?[{start_time:0,title:'Abertura'},{start_time:120,title:'Debate'}]:null}));process.exit(0)}
+const r=spawnSync('ffmpeg',['-y','-f','lavfi','-i','testsrc=duration=2:size=320x180:rate=15','-pix_fmt','yuv420p',o]);process.exit(r.status)
+`, { mode: 0o755 });
+process.env.YTDLP_PATH = stub;
+const yt = require('../lib/ytcuts'), ai = require('../lib/ai');
+let iaCalls = 0;
+ai.chatJSON = async ({ user }) => {
+  iaCalls++;
+  if (/"resumo"/.test(user)) return { data: { resumo: 'Resumo de teste.' } };
+  return { data: { topicos: [{ inicio: 3, titulo: 'Abertura' }, { inicio: 10, titulo: 'Muito perto' }, { inicio: 150, titulo: 'Meio' }],
+    cortes: [{ inicio: 9, fim: 51, titulo: 'Corte A', gancho: 'Gancho', nota: 9, motivo: 'm' }, { inicio: 20, fim: 60, titulo: 'Sobreposto', nota: 7 },
+      { inicio: 150, fim: 160, titulo: 'Curto demais', nota: 8 }, { inicio: 200, fim: 400, titulo: 'Longo demais', nota: 6 }] } };
+};
+const wait = async (id) => { for (let i = 0; i < 400; i++) { const j = yt.getJob(id); if (j.status !== 'run') return j; await new Promise((r) => setTimeout(r, 25)); } throw new Error('tempo esgotado'); };
+
+(async () => {
+  // links
+  const id = 'dQw4w9WgXcQ';
+  for (const u of ['https://www.youtube.com/watch?v=' + id, 'https://youtu.be/' + id + '?t=5', 'https://m.youtube.com/watch?v=' + id + '&list=x', 'https://www.youtube.com/live/' + id, 'https://youtube.com/shorts/' + id])
+    assert.strictEqual(yt.videoId(u), id, u);
+  for (const u of ['', 'texto', 'https://vimeo.com/123456789', 'https://www.youtube.com/watch?v=curto', 'https://evil.com/?v=' + id, 'https://www.youtube.com.evil.com/watch?v=' + id]) assert.strictEqual(yt.videoId(u), null, u);
+  // legenda json3
+  const c = yt.parseJson3({ events: [{ tStartMs: 0, dDurationMs: 5000, segs: [{ utf8: 'oi\n' }] }, { tStartMs: 2000, dDurationMs: 3000, segs: [{ utf8: 'tudo' }, { utf8: ' bem' }] }, { tStartMs: 9000, aAppend: 1 }, { tStartMs: 9000, dDurationMs: 1000, segs: [{ utf8: '\n' }] }] });
+  assert.deepStrictEqual(c.map((x) => x.t), ['oi', 'tudo bem']); assert.ok(c[0].e <= c[1].s + 1e-9, 'legenda sobreposta é cortada');
+  // fluxo: analisar
+  const j1 = await wait(yt.startAnalyze('https://youtu.be/ABCDEFGHIJK'));
+  assert.strictEqual(j1.status, 'ok', j1.error); const d = j1.result;
+  assert.strictEqual(d.origem, 'ia'); assert.strictEqual(d.resumo, 'Resumo de teste.'); assert.strictEqual(d.meta.title, 'Vídeo de teste');
+  assert.ok(d.clips.length >= 2 && d.clips.every((x) => x.dur >= 30 && x.dur <= 120), 'cortes entre 30 e 120 s: ' + JSON.stringify(d.clips.map((x) => x.dur)));
+  assert.ok(!d.clips.some((x) => x.title === 'Sobreposto'), 'corte sobreposto descartado'); assert.strictEqual(d.clips[0].title, 'Corte A');
+  assert.ok(d.clips.every((x) => d.transcript.some((t) => Math.abs(t[0] - x.start) < 0.11)), 'começa no início de uma fala');
+  assert.ok(d.topics.length === 2 && d.topics[0].title === 'Abertura', 'tópicos próximos demais são unidos');
+  assert.strictEqual(d.transcript.length, 100); const calls = iaCalls;
+  const again = await wait(yt.startAnalyze('https://youtu.be/ABCDEFGHIJK')); assert.strictEqual(again.status, 'ok'); assert.strictEqual(iaCalls, calls, 'segunda vez vem do cache');
+  // capítulos do YouTube viram os tópicos
+  const j2 = await wait(yt.startAnalyze('https://youtu.be/COMCAPITULO')); assert.deepStrictEqual(j2.result.topics.map((t) => t.title), ['Abertura', 'Debate']);
+  // IA fora do ar: cortes pelas pausas
+  const orig = ai.chatJSON; ai.chatJSON = async () => { throw new Error('IA fora'); };
+  const j3 = await wait(yt.startAnalyze('https://youtu.be/SEMIA0000AA')); assert.strictEqual(j3.result.origem, 'pausas'); assert.ok(j3.result.clips.length >= 1 && j3.result.iaErro); ai.chatJSON = orig;
+  // erros amigáveis
+  const e1 = await wait(yt.startAnalyze('https://youtu.be/SEMLEGENDA1')); assert.strictEqual(e1.status, 'erro'); assert.ok(e1.semLegenda && /legenda/.test(e1.error));
+  const e2 = await wait(yt.startAnalyze('https://youtu.be/AOVIVO00001')); assert.ok(/ainda está no ar/.test(e2.error));
+  const e3 = await wait(yt.startAnalyze('https://youtu.be/BLOQUEADO11')); assert.ok(/bloqueou este servidor/.test(e3.error));
+  assert.throws(() => yt.startAnalyze('https://exemplo.com/x'), /link do YouTube/);
+  // gerar corte (baixa só o trecho, converte com ffmpeg)
+  assert.throws(() => yt.startClip('id inválido!', 0, 50), /inválido/); assert.throws(() => yt.startClip('ABCDEFGHIJK', 0, 1000), /entre 3 e 300/);
+  const k = await wait(yt.startClip('ABCDEFGHIJK', 5, 40)); assert.strictEqual(k.status, 'ok', k.error);
+  const f = yt.clipFile(k.file); assert.ok(f && fs.statSync(f).size > 1000, 'arquivo do corte existe');
+  assert.strictEqual(yt.clipFile('../../etc/passwd'), null);
+  const probe = spawnSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-i', f, '-f', 'null', '-'], { encoding: 'utf8' }); assert.ok(/Video: h264/.test(probe.stderr), 'vídeo H.264');
+  assert.ok((await yt.info()).ytdlp);
+  console.log('  ok  cortes do YouTube: links, legenda, ajuste 30–120 s, cache, erros amigáveis e corte baixado');
+  fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });
