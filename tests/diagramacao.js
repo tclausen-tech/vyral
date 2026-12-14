@@ -35,3 +35,16 @@ const m = c11Diag(ws, meas).slice(1); assert.strictEqual(txt(m[0]), 'Metrô de S
 const n = c11Diag(words('Prefeitura abre licitação'), { ...meas, cat: false }); assert.ok(n[0].ws.length);
 assert.deepStrictEqual(c11Diag([], meas), [{ ws: [], b: true }]);
 console.log('  ok  diagramação JAMAP: sem preposição no fim, sem órfã, números colados e destaque vira negrito');
+// ---- Manchete itálica (m12): quebra balanceada centralizada ----
+const { c12Lines } = require('../public/assets/js/18-modelo-manchete-italico.js');
+const m12 = { W: 1010, maxL: 4, wd: (U, sc) => U.map((u) => u.ws.map((w) => w.t).join(' ').length * 28 * sc), sp: (sc) => 14 * sc };
+const P = (s) => [s.split(/\s+/).map((t) => ({ t }))];
+const r1 = c12Lines(P('Devorador de Estrelas é eleito o melhor filme de 2026, superando The Odyssey, de Christopher Nolan'), m12);
+assert.ok(r1.lines.length <= 3 && r1.sc === 1, 'm12: título do exemplo em 3 linhas');
+assert.ok(r1.lines.every((l) => l.map((w) => w.t).join(' ').length * 28 <= 1010), 'm12: linhas cabem');
+const r2 = c12Lines(P('Governo anuncia pacote de R$ 2 bilhões para obras de mobilidade urbana em capitais do país com foco em metrô e corredores de ônibus nas regiões metropolitanas'), m12);
+assert.ok(r2.lines.length <= 4, 'm12: máximo 4 linhas'); assert.ok(r2.sc < 1, 'm12: título longo reduz a fonte');
+assert.ok(r2.lines.some((l) => l.map((w) => w.t).join(' ').includes('R$ 2 bilhões')), 'm12: R$ 2 bilhões colados');
+const r3 = c12Lines([[{ t: 'Metrô' }, { t: 'abre' }], [{ t: 'licitação' }]], m12);
+assert.strictEqual(r3.lines.length, 2, 'm12: Enter força quebra');
+console.log('  ok  manchete itálica: 3 linhas equilibradas, reduz fonte em título longo, Enter força quebra');
