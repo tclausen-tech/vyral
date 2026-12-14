@@ -14,3 +14,8 @@ Importante
 - O piloto automatico, a captura de noticias e os posts agendados so funcionam com a janela preta ABERTA e o PC ligado.
 - Se o Windows perguntar sobre o Firewall, pode clicar em Cancelar: o sistema so abre neste computador.
 - Para atualizar: substitua a pasta do programa pela nova versao, mantendo "dados" e "config.env".
+
+CORTES DO YOUTUBE
+- Na primeira vez o iniciador baixa sozinho o yt-dlp (pasta runtime) e o atualiza nas próximas.
+- Rodando no seu PC o YouTube quase nunca bloqueia. Se bloquear, exporte os cookies do YouTube
+  (extensão "Get cookies.txt LOCALLY") e salve como cookies.txt ao lado deste iniciador.
