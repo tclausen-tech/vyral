@@ -12,6 +12,7 @@ async function ytEnter(){
   if(!i.ytdlp)w.push('O yt-dlp não está instalado neste servidor, então ainda não dá para analisar nem baixar (veja a documentação: HOSPEDAGEM.md).');
   if(i.ytdlp&&!i.ffmpeg)w.push('Sem ffmpeg: os cortes saem sem conversão.');
   if(i.ytdlp&&!i.ai)w.push('Sem IA configurada: os cortes serão sugeridos só pelas pausas da fala.');
+  if(i.ytdlp&&!i.audio)w.push('Para vídeos sem legenda no YouTube, configure GROQ_API_KEY (gratuita) para transcrever pelo áudio.');
   $('ytsys').textContent=w.join(' ');$('ytgo').disabled=!i.ytdlp}catch(e){$('ytsys').textContent=''}
 }
 async function ytAnalyze(){
