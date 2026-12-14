@@ -1,5 +1,5 @@
 /* ---------- Cortes do YouTube: link → transcrição, tópicos e cortes sugeridos → gerar o corte → Gerador de Cards ---------- */
-const YT={d:null,sel:new Set(),files:{},busy:{},sort:'nota'};
+const YT={d:null,sel:new Set(),files:{},busy:{},sort:'tempo'};
 const ytT=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const ytP=v=>{v=String(v).trim();if(!v)return NaN;const p=v.split(':').map(Number);if(p.some(isNaN))return NaN;return p.reduce((a,b)=>a*60+b,0)};
 const ytSt=(t,bad)=>{const e=$('yts');e.textContent=t;e.style.color=bad?'var(--pulso,#ff6b6b)':'var(--mut)'};
@@ -89,6 +89,7 @@ $('ytgo').onclick=ytAnalyze;$('ytu').addEventListener('keydown',e=>{if(e.key==='
 $('ytt').addEventListener('click',e=>{const b=e.target.closest('.yttp');if(b)ytPlay(Number(b.dataset.t))});
 $('ytxt').addEventListener('click',e=>{const r=e.target.closest('.ytr');if(r)ytPlay(Number(r.dataset.t))});
 $('ytq').addEventListener('input',()=>{const q=$('ytq').value.trim().toLowerCase();$('ytxt').querySelectorAll('.ytr').forEach(r=>{r.hidden=!!q&&!r.textContent.toLowerCase().includes(q)})});
+$('ytsa').onclick=()=>{const all=YT.sel.size<YT.d.clips.length;YT.sel=new Set(all?YT.d.clips.map((_,i)=>i):[]);$('ytsa').textContent=all?'Desmarcar todos':'Marcar todos';ytCuts()};
 $('ytso').onchange=()=>{YT.sort=$('ytso').value;ytCuts()};
 $('ytcl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.ytc'),i=Number(card.dataset.i),a=b.dataset.a,c=YT.d.clips[i];
  if(a==='play')ytPlay(c.start,c.end);else if(a==='gen')ytGen(i);else if(a==='mount')ytMount(i);
