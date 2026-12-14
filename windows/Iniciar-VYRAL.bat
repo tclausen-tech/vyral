@@ -13,6 +13,15 @@ if errorlevel 1 (
 if not exist "%~dp0dados" mkdir "%~dp0dados"
 set "DATA_DIR=%~dp0dados"
 if exist "%~dp0runtime\ffmpeg.exe" set "FFMPEG_PATH=%~dp0runtime\ffmpeg.exe"
+if not exist "%~dp0runtime" mkdir "%~dp0runtime"
+if not exist "%~dp0runtime\yt-dlp.exe" (
+  echo Baixando o yt-dlp ^(usado em "Cortes do YouTube"^)... so na primeira vez.
+  powershell -NoProfile -Command "try{[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile '%~dp0runtime\yt-dlp.exe'}catch{Write-Host 'Nao consegui baixar o yt-dlp. O menu Cortes do YouTube nao vai funcionar.'}"
+) else (
+  "%~dp0runtime\yt-dlp.exe" -U >nul 2>&1
+)
+if exist "%~dp0runtime\yt-dlp.exe" set "YTDLP_PATH=%~dp0runtime\yt-dlp.exe"
+if exist "%~dp0cookies.txt" set "YTDLP_COOKIES=%~dp0cookies.txt"
 "%NODE%" tools\primeiro-uso.js
 echo.
 echo Abrindo o VYRAL no navegador... Para encerrar, feche esta janela.
