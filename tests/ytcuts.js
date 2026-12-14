@@ -23,7 +23,7 @@ ai.chatJSON = async ({ user }) => {
   iaCalls++;
   if (/"resumo"/.test(user)) return { data: { resumo: 'Resumo de teste.' } };
   return { data: { topicos: [{ inicio: 3, titulo: 'Abertura' }, { inicio: 10, titulo: 'Muito perto' }, { inicio: 150, titulo: 'Meio' }],
-    cortes: [{ inicio: 9, fim: 51, titulo: 'Corte A', gancho: 'Gancho', nota: 9, motivo: 'm' }, { inicio: 20, fim: 60, titulo: 'Sobreposto', nota: 7 },
+    cortes: [{ inicio: 9, fim: 51, titulo: 'Corte A', gancho: 'Gancho', nota: 9, motivo: 'm' }, { inicio: 20, fim: 60, titulo: 'Sobreposto', nota: 7 }, { inicio: 5, fim: 100, titulo: 'Principal', principal: true, nota: 8 },
       { inicio: 150, fim: 160, titulo: 'Curto demais', nota: 8 }, { inicio: 200, fim: 400, titulo: 'Longo demais', nota: 6 }] } };
 };
 const wait = async (id) => { for (let i = 0; i < 400; i++) { const j = yt.getJob(id); if (j.status !== 'run') return j; await new Promise((r) => setTimeout(r, 25)); } throw new Error('tempo esgotado'); };
@@ -41,10 +41,11 @@ const wait = async (id) => { for (let i = 0; i < 400; i++) { const j = yt.getJob
   const j1 = await wait(yt.startAnalyze('https://youtu.be/ABCDEFGHIJK'));
   assert.strictEqual(j1.status, 'ok', j1.error); const d = j1.result;
   assert.strictEqual(d.origem, 'ia'); assert.strictEqual(d.resumo, 'Resumo de teste.'); assert.strictEqual(d.meta.title, 'Vídeo de teste');
-  assert.ok(d.clips.length >= 2 && d.clips.every((x) => x.dur >= 30 && x.dur <= 120), 'cortes entre 30 e 120 s: ' + JSON.stringify(d.clips.map((x) => x.dur)));
-  assert.ok(!d.clips.some((x) => x.title === 'Sobreposto'), 'corte sobreposto descartado'); assert.strictEqual(d.clips[0].title, 'Corte A');
+  assert.ok(d.clips.length >= 2 && d.clips.every((x) => x.dur >= 30 && x.dur <= 180), 'cortes entre 30 s e 3 min: ' + JSON.stringify(d.clips.map((x) => x.dur)));
+  assert.ok(!d.clips.some((x) => x.title === 'Sobreposto'), 'corte sobreposto descartado'); assert.ok(d.clips.some((x) => x.title === 'Corte A'));
   assert.ok(d.clips.every((x) => d.transcript.some((t) => Math.abs(t[0] - x.start) < 0.11)), 'começa no início de uma fala');
   assert.ok(d.topics.length === 2 && d.topics[0].title === 'Abertura', 'tópicos próximos demais são unidos');
+  const pc = d.clips.find((x) => x.title === 'Principal'); assert.ok(pc && pc.principal && pc.dur >= 90, 'corte principal marcado e longo'); assert.ok(d.clips.filter((x) => !x.principal).length >= 2);
   assert.strictEqual(d.transcript.length, 100); const calls = iaCalls;
   const again = await wait(yt.startAnalyze('https://youtu.be/ABCDEFGHIJK')); assert.strictEqual(again.status, 'ok'); assert.strictEqual(iaCalls, calls, 'segunda vez vem do cache');
   // capítulos do YouTube viram os tópicos
@@ -64,6 +65,6 @@ const wait = async (id) => { for (let i = 0; i < 400; i++) { const j = yt.getJob
   assert.strictEqual(yt.clipFile('../../etc/passwd'), null);
   const probe = spawnSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-i', f, '-f', 'null', '-'], { encoding: 'utf8' }); assert.ok(/Video: h264/.test(probe.stderr), 'vídeo H.264');
   assert.ok((await yt.info()).ytdlp);
-  console.log('  ok  cortes do YouTube: links, legenda, ajuste 30–120 s, cache, erros amigáveis e corte baixado');
+  console.log('  ok  cortes do YouTube: links, legenda, ajuste 30 s–3 min, cache, erros amigáveis e corte baixado');
   fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

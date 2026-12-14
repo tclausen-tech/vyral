@@ -1,5 +1,6 @@
 /* ---------- Cortes do YouTube: link → transcrição, tópicos e cortes sugeridos → gerar o corte → Gerador de Cards ---------- */
-const YT={d:null,sel:new Set(),files:{},busy:{},sort:'tempo'};
+const ytStar=c=>c.score==null?0:Math.max(1,Math.min(5,Math.round(c.score/2)));
+const YT={fl:0,d:null,sel:new Set(),files:{},busy:{},sort:'tempo'};
 const ytT=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const ytP=v=>{v=String(v).trim();if(!v)return NaN;const p=v.split(':').map(Number);if(p.some(isNaN))return NaN;return p.reduce((a,b)=>a*60+b,0)};
 const ytSt=(t,bad)=>{const e=$('yts');e.textContent=t;e.style.color=bad?'var(--pulso,#ff6b6b)':'var(--mut)'};
@@ -35,15 +36,15 @@ function ytRender(){
  const tx=$('ytxt');tx.innerHTML=d.transcript.map((c,i)=>'<div class="ytr" data-t="'+c[0]+'"><b>'+ytT(c[0])+'</b> <span>'+esc(c[2])+'</span></div>').join('');$('ytq').value='';
 }
 function ytCuts(){
- const d=YT.d;let L=d.clips.map((c,i)=>({c,i}));
- if(YT.sort==='tempo')L.sort((a,b)=>a.c.start-b.c.start);
+ const d=YT.d;let L=d.clips.map((c,i)=>({c,i})).filter(x=>!YT.fl||ytStar(x.c)>=YT.fl);
+ if(YT.sort==='tempo')L.sort((a,b)=>a.c.start-b.c.start);else L.sort((a,b)=>(b.c.score||0)-(a.c.score||0)||(b.c.dur-a.c.dur));
  $('ytcn').textContent='('+L.length+')';
  const W=d.meta.duration||1;
  $('ytcl').innerHTML=L.map(({c,i})=>{
   const f=YT.files[i],bz=YT.busy[i];
-  return '<div class="ytc" data-i="'+i+'">'
+  return '<div class="ytc'+(c.principal?' ytpr':'')+'" data-i="'+i+'">'+(c.principal?'<div class="ytptag">CORTE PRINCIPAL · do início ao fim do assunto</div>':'')
   +'<div class="ytch"><label class="ytsel"><input type="checkbox" data-a="sel"'+(YT.sel.has(i)?' checked':'')+'></label>'
-  +(c.score!=null?'<span class="ytscore">'+c.score+'</span>':'<span class="ytscore ytno">–</span>')
+  +(c.score!=null?'<span class="ytstars s'+ytStar(c)+'" title="Chance de viralizar: nota '+c.score+'/10">'+'★'.repeat(ytStar(c))+'<i>'+'★'.repeat(5-ytStar(c))+'</i></span>':'<span class="ytstars" title="Sem nota (trecho de cobertura)"><i>★★★★★</i></span>')
   +'<input type="text" class="ytti2" data-a="title" value="'+esc(c.title).replace(/"/g,'&quot;')+'" placeholder="Manchete do corte"></div>'
   +'<div class="ytbar" title="posição no vídeo"><i style="left:'+(c.start/W*100)+'%;width:'+Math.max(.6,(c.end-c.start)/W*100)+'%"></i></div>'
   +'<div class="ytrow"><button type="button" class="sec ytn" data-a="s-">−1s</button><input type="text" class="ytt1" data-a="start" value="'+ytT(c.start)+'"><button type="button" class="sec ytn" data-a="s+">+1s</button>'
@@ -90,6 +91,7 @@ $('ytt').addEventListener('click',e=>{const b=e.target.closest('.yttp');if(b)ytP
 $('ytxt').addEventListener('click',e=>{const r=e.target.closest('.ytr');if(r)ytPlay(Number(r.dataset.t))});
 $('ytq').addEventListener('input',()=>{const q=$('ytq').value.trim().toLowerCase();$('ytxt').querySelectorAll('.ytr').forEach(r=>{r.hidden=!!q&&!r.textContent.toLowerCase().includes(q)})});
 $('ytsa').onclick=()=>{const all=YT.sel.size<YT.d.clips.length;YT.sel=new Set(all?YT.d.clips.map((_,i)=>i):[]);$('ytsa').textContent=all?'Desmarcar todos':'Marcar todos';ytCuts()};
+$('ytfl').onchange=()=>{YT.fl=Number($('ytfl').value);ytCuts()};
 $('ytso').onchange=()=>{YT.sort=$('ytso').value;ytCuts()};
 $('ytcl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.ytc'),i=Number(card.dataset.i),a=b.dataset.a,c=YT.d.clips[i];
  if(a==='play')ytPlay(c.start,c.end);else if(a==='gen')ytGen(i);else if(a==='mount')ytMount(i);
