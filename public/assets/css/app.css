@@ -295,3 +295,21 @@ button:disabled{opacity:.45;cursor:wait}
 #card .c12gr{left:0;top:760px;width:1080px;height:590px}
 #card .c12tt{left:0;top:0;width:1080px;height:1px}
 #card .c12tt .c12l{position:absolute;left:0;width:1080px;text-align:center;white-space:pre;line-height:1;color:#fff;font-family:Poppins,Montserrat,Arial,sans-serif;font-weight:600;font-style:italic}
+
+/* ---- Cortes do YouTube ---- */
+.ytvh{display:flex;gap:10px;align-items:center}.ytvh img{width:96px;height:54px;object-fit:cover;border-radius:8px;background:#111}.ytvh b{font-size:14px;line-height:1.25}
+.ytplay{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.ytplay iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytre{font-size:13.5px;line-height:1.45;color:var(--txt,#eee)}
+.ytts{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto}
+.yttp{all:unset;cursor:pointer;padding:5px 8px;border-radius:7px;font-size:13px;color:var(--txt,#eee)}.yttp:hover{background:rgba(255,255,255,.07)}.yttp b{color:var(--volt);font-variant-numeric:tabular-nums;margin-right:6px}
+.ytcl{display:flex;flex-direction:column;gap:10px;max-height:70vh;overflow:auto;padding-right:2px}
+.ytc{border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;background:rgba(255,255,255,.02)}
+.ytch{display:flex;gap:8px;align-items:center}.ytsel{display:flex;margin:0}.ytti2{flex:1;font-weight:600}
+.ytscore{min-width:26px;height:26px;border-radius:8px;background:var(--volt);color:#1a1200;font:700 13px 'Space Grotesk',sans-serif;display:grid;place-items:center}.ytscore.ytno{background:rgba(255,255,255,.12);color:var(--mut)}
+.ytbar{position:relative;height:6px;border-radius:4px;background:rgba(255,255,255,.1)}.ytbar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--volt)}
+.ytrow{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.ytt1{width:62px;text-align:center}.ytn{padding:3px 6px;font-size:11px}.ytdash{color:var(--mut)}.ytdur{margin-left:auto;font-size:12px;color:var(--mut)}
+.ythook{font-style:italic;font-size:13px}.ytex{font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:4px}
+.ytdl{align-self:center;font-size:12.5px;color:var(--volt)}.ytms{align-self:center}
+.ytxt{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:2px}.ytr{font-size:13px;line-height:1.4;padding:3px 6px;border-radius:6px;cursor:pointer}.ytr:hover{background:rgba(255,255,255,.07)}.ytr b{color:var(--volt);font-variant-numeric:tabular-nums;margin-right:6px}
+.ytrow input.ytt1{width:64px!important;flex:none;padding:6px 4px}.ytrow button{width:auto;flex:none}.ytch .ytti2{width:auto;min-width:0}.ytsel input{width:auto}
+#ytv .ytvh img{flex:none}

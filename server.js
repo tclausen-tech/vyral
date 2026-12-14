@@ -34,7 +34,7 @@ if (process.argv.includes('--check')) {   // node server.js --check  (ou: npm ru
 }
 // confere se todos os arquivos do projeto subiram (erro comum ao enviar para o GitHub: a pasta lib/ ou public/ ficar de fora)
 {
-  const need = ['lib/store.js', 'lib/jobs.js', 'lib/media.js', 'lib/news.js', 'lib/ai.js', 'lib/auth.js', 'lib/http.js', 'lib/xsource.js', 'lib/articles.js', 'lib/tweet.js', 'lib/publer.js', 'lib/check.js', 'public/index.html', 'public/assets/css/app.css', 'public/assets/js/00-base-navegacao.js'];
+  const need = ['lib/store.js', 'lib/jobs.js', 'lib/media.js', 'lib/news.js', 'lib/ai.js', 'lib/auth.js', 'lib/http.js', 'lib/xsource.js', 'lib/articles.js', 'lib/tweet.js', 'lib/ytcuts.js', 'lib/publer.js', 'lib/check.js', 'public/index.html', 'public/assets/css/app.css', 'public/assets/js/00-base-navegacao.js'];
   const miss = need.filter((f) => !fs.existsSync(path.join(__dirname, f)));
   if (miss.length) {
     console.error('\nERRO: faltam arquivos do projeto nesta pasta (' + __dirname + '):\n  - ' + miss.join('\n  - ') + '\nIsso acontece quando as pastas "lib" e/ou "public" não foram enviadas ao GitHub. Envie o projeto completo (as pastas lib e public ficam ao lado do server.js) e faça o deploy de novo.\n');
@@ -235,6 +235,12 @@ async function handle(req, res) {
       finally { fs.rmSync(dir, { recursive: true, force: true }); }
     }
     if (m === 'POST' && p === '/api/tweet') { const b = await readJson(req, 4e3); try { return send(res, 200, await require('./lib/tweet').fromUrl(String(b.url || ''))); } catch (e) { return send(res, 400, { error: e.message }); } }
+    // ---- cortes a partir de links do YouTube ----
+    if (m === 'GET' && p === '/api/yt/info') return send(res, 200, await require('./lib/ytcuts').info());
+    if (m === 'POST' && p === '/api/yt/analyze') { const b = await readJson(req, 4e3); try { return send(res, 200, { id: require('./lib/ytcuts').startAnalyze(b.url) }); } catch (e) { return send(res, 400, { error: e.message }); } }
+    if (m === 'POST' && p === '/api/yt/clip') { const b = await readJson(req, 4e3); try { return send(res, 200, { id: require('./lib/ytcuts').startClip(b.vid, b.start, b.end) }); } catch (e) { return send(res, 400, { error: e.message }); } }
+    if (m === 'GET' && p === '/api/yt/job') { const j = require('./lib/ytcuts').getJob(String(u.searchParams.get('id') || '')); if (!j) return send(res, 404, { error: 'Tarefa não encontrada (o servidor pode ter reiniciado).' }); return send(res, 200, { status: j.status, step: j.step, error: j.error || '', semLegenda: !!j.semLegenda, file: j.file || '', result: j.status === 'ok' ? j.result || null : null }); }
+    if (m === 'GET' && p === '/api/yt/file') { const f = require('./lib/ytcuts').clipFile(u.searchParams.get('id')); if (!f) return send(res, 404, { error: 'Corte não encontrado.' }); return serveFile(req, res, f, 'video/mp4', { 'Cache-Control': 'private, no-store' }); }
     if (m === 'POST' && p === '/api/research') { const b = await readJson(req, 20e3); return send(res, 200, await research.run(b.topic, news.settings().categories)); }
     if (m === 'GET' && (mm = /^\/api\/research\/([a-f0-9]{12})\/img\/(\d)$/.exec(p))) { const f = research.image(mm[1], mm[2]); if (!f) return send(res, 404, { error: 'Imagem não encontrada.' }); return serveFile(req, res, f.file, f.mime, { 'Cache-Control': 'private, max-age=3600' }); }
     if (m === 'POST' && p === '/api/ai/content') {
