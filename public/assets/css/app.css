@@ -284,4 +284,6 @@ button:disabled{opacity:.45;cursor:wait}
 #card .c11tt .c11l.r{font-weight:400}
 #card .c11tt .y{position:static;color:var(--c11y,#ffb400);font-weight:700}
 #card .c11tt .c11b{height:96px;border-radius:15px}
-#c11dg.on{background:var(--volt);color:var(--on-ac);font-weight:700}
+#c11dg{display:block;width:auto;margin:4px 0 0;padding:2px 0;background:none;border:0;box-shadow:none;color:var(--mut,#9a93b8);font-size:12px;font-weight:600;cursor:pointer;text-align:left}
+#c11dg:hover{color:var(--volt)}
+#c11dg.on{color:var(--volt)}
