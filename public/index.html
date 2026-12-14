@@ -85,7 +85,6 @@
   <div><label>Cor de destaque (etiqueta, texto e barra)</label><input type="color" id="c11col" value="#ffb400" style="width:100%;height:36px;padding:2px"></div>
   <div><label>Selo vertical em vidro (deixe vazio para esconder)</label><input type="text" id="c11tag" value="jamap.com.br" maxlength="40"></div>
   <div><label>Logo (opcional; o padrão fica no canto superior esquerdo)</label><input type="file" id="c11logo" accept="image/*"></div>
-  <button type="button" class="sec" id="c11dg" title="Reconstrói a quebra de linhas e escolhe o trecho em negrito: sem linha terminando em 'da'/'de', sem palavra sozinha no fim, números colados à unidade.">✨ DIAGRAMAÇÃO TEXTO</button>
   <div style="display:flex;gap:8px"><button type="button" class="sec" id="c11nl">Esconder logo</button><button type="button" class="sec" id="c11lr" style="display:none">Voltar ao logo padrão</button></div>
  </div>
  <div id="lg12w" style="display:none;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:10px">
@@ -101,7 +100,7 @@
   <label class="chk"><input type="checkbox" id="twxm" checked> Trazer as fotos/vídeo do tweet para o card</label>
   <div class="hint" id="twxst" style="margin:0">Cole o link de um tweet para preencher o título e as fotos de uma vez. Se não quiser, ignore: o modelo funciona como sempre.</div>
  </div>
- <div><label>Título (Enter pula linha; use **destaque** no gancho)</label><textarea id="ttl">Escreva aqui o título da notícia e use **asteriscos** para destacar o trecho principal</textarea></div>
+ <div><label>Título (Enter pula linha; use **destaque** no gancho)</label><textarea id="ttl">Escreva aqui o título da notícia e use **asteriscos** para destacar o trecho principal</textarea><button type="button" id="c11dg" title="Refaz a quebra de linhas e escolhe o trecho em negrito: sem 'da'/'de' no fim da linha, sem palavra sozinha no fim, números colados à unidade." style="display:none">✨ Diagramação texto</button></div>
  <div><label>Formato</label><select id="fmt"></select></div>
  <div id="layw"><label>Disposição</label><select id="lay"><option value="side">2 lado a lado</option><option value="stack">2 empilhados</option><option value="one">1 só</option></select></div>
  <div><label>Enquadramento</label><select id="fit"><option value="cover">Preencher (corta o excesso)</option><option value="contain">Mostrar inteira (sobra fundo)</option></select></div>
