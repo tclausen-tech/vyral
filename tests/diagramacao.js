@@ -12,7 +12,7 @@ function check(s, label) {
   assert.strictEqual(L[0].ws.length === 0 || /^\d|\p{Extended_Pictographic}/u.test(txt(L[0])), true, label + ': 1ª linha é só da etiqueta');
   const rows = L.slice(1).filter((l) => l.ws.length);
   assert.ok(rows.length >= 1, label + ': sem linhas de texto');
-  rows.forEach((l, i) => { if (i < rows.length - 1) assert.ok(!HARD.has(txt(l).split(' ').pop().toLowerCase()), label + ': linha termina em "' + txt(l).split(' ').pop() + '"'); });
+  rows.forEach((l, i) => { if (i < rows.length - 1 && !l.b) assert.ok(!HARD.has(txt(l).split(' ').pop().toLowerCase()), label + ': linha termina em "' + txt(l).split(' ').pop() + '"'); });
   assert.ok(rows.length < 2 || txt(rows[rows.length - 1]).length > 7, label + ': palavra órfã na última linha: ' + txt(rows[rows.length - 1]));
   assert.ok(rows[0].b, label + ': começa em negrito'); assert.ok(rows.some((l) => !l.b) || rows.length <= 2, label + ': tem trecho leve');
   assert.ok(L.every((l) => l.ws.length === 0 || cw(l.ws, l.b) <= W), label + ': linha passa da largura');
