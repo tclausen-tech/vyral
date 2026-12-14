@@ -81,7 +81,7 @@
  </div>
  <div id="c11w" style="display:none;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:10px">
   <label style="font-weight:700">Modelo JAMAP</label>
-  <div class="hint" style="margin:0">O campo <b>Categoria</b> vira a etiqueta amarela ao lado da primeira linha (vazio = sem etiqueta). No <b>Título</b>, as 2 primeiras linhas ficam em negrito e o restante em texto leve; se preferir, pule uma linha (Enter) e o que vier depois fica leve. Se o texto ficar mal quebrado, clique em <b>✨ DIAGRAMAÇÃO TEXTO</b>: ele escolhe o trecho em negrito e refaz as quebras de linha sozinho (e continua refazendo enquanto você edita). O que estiver entre <b>**asteriscos**</b> fica amarelo.</div>
+  <div class="hint" style="margin:0">O campo <b>Categoria</b> vira a etiqueta amarela ao lado da primeira linha (vazio = sem etiqueta). No <b>Título</b>, as 2 primeiras linhas ficam em negrito e o restante em texto leve; se preferir, pule uma linha (Enter) e o que vier depois fica leve. A <b>✨ Diagramação texto</b> (botão abaixo do Título) vem ligada: ela escolhe o trecho em negrito e refaz as quebras de linha sozinha enquanto você edita. Desligue para voltar à quebra simples. O que estiver entre <b>**asteriscos**</b> fica amarelo.</div>
   <div><label>Cor de destaque (etiqueta, texto e barra)</label><input type="color" id="c11col" value="#ffb400" style="width:100%;height:36px;padding:2px"></div>
   <div><label>Selo vertical em vidro (deixe vazio para esconder)</label><input type="text" id="c11tag" value="jamap.com.br" maxlength="40"></div>
   <div><label>Logo (opcional; o padrão fica no canto superior esquerdo)</label><input type="file" id="c11logo" accept="image/*"></div>
@@ -100,7 +100,7 @@
   <label class="chk"><input type="checkbox" id="twxm" checked> Trazer as fotos/vídeo do tweet para o card</label>
   <div class="hint" id="twxst" style="margin:0">Cole o link de um tweet para preencher o título e as fotos de uma vez. Se não quiser, ignore: o modelo funciona como sempre.</div>
  </div>
- <div><label>Título (Enter pula linha; use **destaque** no gancho)</label><textarea id="ttl">Escreva aqui o título da notícia e use **asteriscos** para destacar o trecho principal</textarea><button type="button" id="c11dg" title="Refaz a quebra de linhas e escolhe o trecho em negrito: sem 'da'/'de' no fim da linha, sem palavra sozinha no fim, números colados à unidade." style="display:none">✨ Diagramação texto</button></div>
+ <div><label>Título (Enter pula linha; use **destaque** no gancho)</label><textarea id="ttl">Escreva aqui o título da notícia e use **asteriscos** para destacar o trecho principal</textarea><button type="button" id="c11dg" title="Refaz a quebra de linhas e escolhe o trecho em negrito: sem 'da'/'de' no fim da linha, sem palavra sozinha no fim, números colados à unidade." style="display:none">✨ Diagramação texto: ligada</button></div>
  <div><label>Formato</label><select id="fmt"></select></div>
  <div id="layw"><label>Disposição</label><select id="lay"><option value="side">2 lado a lado</option><option value="stack">2 empilhados</option><option value="one">1 só</option></select></div>
  <div><label>Enquadramento</label><select id="fit"><option value="cover">Preencher (corta o excesso)</option><option value="contain">Mostrar inteira (sobra fundo)</option></select></div>
