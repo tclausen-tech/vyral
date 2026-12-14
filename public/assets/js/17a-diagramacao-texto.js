@@ -74,4 +74,4 @@ function c11Diag(words,m){
  push(best.bb.br,0,true);push(best.lb.br,best.k,false);
  return out;
 }
-if(typeof module!=='undefined')module.exports={c11Diag,d11Units};
+if(typeof module!=='undefined')module.exports={c11Diag,d11Units,d11End};

@@ -34,7 +34,8 @@
   <option value="m6">Foco Mercado – colunista (1080 × 1350)</option>
   <option value="m9">Tweet – frase de um tweet + fotos (1080 × 1350)</option>
   <option value="m10">Foco Mercado Azul – colunista (1080 × 1350)</option>
-  <option value="m11">JAMAP (1080 × 1350)</option></select></div>
+  <option value="m11">JAMAP (1080 × 1350)</option>
+  <option value="m12">Manchete itálica – texto centralizado (1080 × 1350)</option></select></div>
  <div id="catw"><label>Categoria</label><input type="text" id="cat" value="Categoria da notícia"></div>
 
  <div id="absw" style="display:none;flex-direction:column;gap:10px">
@@ -86,6 +87,11 @@
   <div><label>Selo vertical em vidro (deixe vazio para esconder)</label><input type="text" id="c11tag" value="jamap.com.br" maxlength="40"></div>
   <div><label>Logo (opcional; o padrão fica no canto superior esquerdo)</label><input type="file" id="c11logo" accept="image/*"></div>
   <div style="display:flex;gap:8px"><button type="button" class="sec" id="c11nl">Esconder logo</button><button type="button" class="sec" id="c11lr" style="display:none">Voltar ao logo padrão</button></div>
+ </div>
+ <div id="c12w" style="display:none;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:10px">
+  <label style="font-weight:700">Manchete itálica</label>
+  <div class="hint" style="margin:0">Foto em tela cheia, degradê preto embaixo e o <b>Título</b> centralizado em itálico, quebrado sozinho em linhas equilibradas (Enter força uma quebra). O campo Categoria não é usado.</div>
+  <div><label>Tamanho do texto</label><input type="range" id="c12s" min="70" max="130" value="100"></div>
  </div>
  <div id="lg12w" style="display:none;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:10px">
   <label style="font-weight:700">Logotipo redondo (bolinha)</label>
@@ -171,6 +177,8 @@
   <div class="sx s11 c11tagt"></div>
   <img class="sx s11 c11lg" alt="">
   <div class="sx s11 c11tt"></div>
+  <img class="sx s12 c12gr" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAJOCAYAAACKkUbTAAABH0lEQVR4Xu2a4QoCMQyDp/j+r6x4AxHklkEltNev4L+ypVmbjJ1jEASRMW5jHL/TuCvUGRIeCaowYGCLGXEeWMHGZAmqDSDlFjJBKq1cIZ6QAYOsogTIJlXIMknYlGKIykXUUmUaHdY1eKCKjXv1VleXYDIDSDDMljPwYNhi+YpiKjMDBqi2dTXH3YrqDMctMcgE9KHVRatEP0iQhoQMc2Eoky3+Nf4waWGSx2Tbs1sGqptgiJcZX0G+JsW3YIUZJXgwgGyyRYYyJYZ4wvsG9Cz/56U4D6ywqXIQBVHfQT/QD/TDbzAXzAVzwVycBfqAPqAP6AP6sA50Ep1EJ9FJdBKd3PkKg1/gF/gFfoFf4Bf4xSewRWwRW8QWscUL2OIL3KAIKAnl6/YAAAAASUVORK5CYII=">
+  <div class="sx s12 c12tt"></div>
   
   </div>
  </div></div></div>
@@ -300,6 +308,7 @@
 <script src="/assets/js/16-modelo-foco-azul.js"></script>
 <script src="/assets/js/17a-diagramacao-texto.js"></script>
 <script src="/assets/js/17-modelo-foco-manchete.js"></script>
+<script src="/assets/js/18-modelo-manchete-italico.js"></script>
 <script src="/assets/js/21-midia-corte-video.js"></script>
 <script src="/assets/js/22-midia-pb.js"></script>
 <script src="/assets/js/30-publicar.js"></script>
