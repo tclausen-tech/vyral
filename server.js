@@ -154,6 +154,13 @@ async function handle(req, res) {
     return send(res, 401, { error: 'Entre com o seu e-mail e senha.', login: true });
   }
 
+  // ---- contas de cliente: só os menus liberados pelo administrador ----
+  if (auth.restricted(req.user)) {
+    const MENU = [[/^\/api\/yt\//, 'yt'], [/^\/api\/news\//, 'news'], [/^\/api\/(publer|publish)/, 'pub'], [/^\/api\/(research|ai\/content)/, 'content'], [/^\/api\/(users|jobs)/, '#admin']];
+    const hit = MENU.find(([re]) => re.test(p));
+    if (hit && !(hit[1] !== '#admin' && req.user.menus.includes(hit[1]))) return send(res, 403, { error: 'Seu acesso não inclui esta área.' });
+  }
+
   // ---- páginas ----
   if (m === 'GET' && (p === '/' || p === '/index.html')) {
     res.setHeader('X-Frame-Options', 'DENY');
@@ -201,14 +208,14 @@ async function handle(req, res) {
       if (req.user.viaPassword) return send(res, 400, { error: 'O acesso de emergência usa a senha do .env.' });
       const b = await readJson(req, 20e3); auth.changeOwnPassword(res, req.user, b.current, b.next); return send(res, 200, { ok: true });
     }
-    if (p === '/api/users' || p === '/api/users/backup' || /^\/api\/users\/[a-f0-9]{16}\/(block|unblock|admin|member|password|delete)$/.test(p)) {
+    if (p === '/api/users' || p === '/api/users/backup' || /^\/api\/users\/[a-f0-9]{16}\/(block|unblock|admin|member|password|delete|access)$/.test(p)) {
       if (req.user.role !== 'admin') return send(res, 403, { error: 'Só administradores acessam a equipe.' });
       if (m === 'GET' && p === '/api/users') return send(res, 200, auth.list());
       if (m === 'GET' && p === '/api/users/backup') return send(res, 200, { backup: auth.backup(news.exportSources()), persistent: !!process.env.USERS_BACKUP });
       if (m === 'POST' && p === '/api/users') return send(res, 200, auth.pub(auth.create(await readJson(req, 20e3))));
       if (m === 'POST' && (mm = /^\/api\/users\/([a-f0-9]{16})\/(\w+)$/.exec(p))) {
         if (mm[1] === req.user.id && ['block', 'member', 'delete'].includes(mm[2])) return send(res, 400, { error: 'Você não pode fazer isso com a sua própria conta.' });
-        return send(res, 200, auth.update(req.user, mm[1], mm[2], mm[2] === 'password' ? await readJson(req, 20e3) : {}));
+        return send(res, 200, auth.update(req.user, mm[1], mm[2], ['password', 'access'].includes(mm[2]) ? await readJson(req, 20e3) : {}));
       }
     }
 
