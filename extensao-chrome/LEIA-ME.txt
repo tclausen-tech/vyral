@@ -1,0 +1,14 @@
+VYRAL – extensão do Chrome (Cortes do YouTube)
+
+Instalar (uma vez):
+1. Abra chrome://extensions e ligue o "Modo do desenvolvedor" (canto superior direito).
+2. Clique em "Carregar sem compactação" e escolha esta pasta (extensao-chrome).
+3. Fixe a extensão na barra do Chrome (ícone de quebra-cabeça).
+
+Usar:
+1. Entre no seu VYRAL no mesmo Chrome (login normal).
+2. Abra o vídeo ou a live no YouTube.
+3. Clique na extensão, confira o endereço do seu VYRAL e clique em "Enviar este vídeo para o VYRAL".
+4. O VYRAL abre sozinho com a análise: tópicos, cortes e estrelas.
+
+Para GERAR o corte (baixar o trecho), anexe o arquivo do vídeo na própria tela de resultado.

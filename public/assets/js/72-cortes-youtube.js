@@ -34,6 +34,7 @@ function ytRender(){
  const d=YT.d,m=d.meta;
  $('ytv').hidden=false;$('ytc').hidden=false;$('ytx').hidden=false;
  $('ytth').src=m.thumb||'';$('ytti').textContent=m.title;$('ytch').textContent=(m.channel?m.channel+' · ':'')+ytT(m.duration)+(m.source==='file'?' · arquivo enviado · ':' · legenda: ')+m.lang;
+ YT.fid=null;$('ytatt').hidden=m.source==='file';$('ytatth').textContent='Para gerar os cortes, anexe o arquivo deste vídeo (os tempos são os mesmos).';
  const fl=m.source==='file';$('ytp').hidden=fl;$('ytvid').hidden=!fl;$('ytth').hidden=fl||!m.thumb;
  if(fl){$('ytp').src='about:blank';$('ytvid').src='/api/yt/src?id='+m.id}else{$('ytvid').pause();$('ytvid').removeAttribute('src');$('ytp').src='https://www.youtube.com/embed/'+m.id+'?rel=0&modestbranding=1'}
  $('ytre').textContent=d.resumo||'';$('ytre').hidden=!d.resumo;
@@ -63,11 +64,11 @@ function ytCuts(){
   +'<span class="hint ytms" id="ytm'+i+'">'+(bz||'')+'</span></div></div>'}).join('')||'<div class="hint">Nenhum corte sugerido.</div>';
 }
 async function ytGen(i,quiet){
- const c=YT.d.clips[i];if(YT.files[i]||YT.busy[i])return;
+ const c=YT.d.clips[i];if(YT.files[i]||YT.busy[i])return;const vsrc=YT.fid||YT.d.meta.id;
  const pad=3,s0=Math.max(0,c.start-pad),e0=Math.min(YT.d.meta.duration||c.end+pad,c.end+pad);
  YT.busy[i]='Na fila…';ytCuts();
  try{
-  const {id}=await ytApi('/api/yt/clip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:YT.d.meta.id,start:s0,end:e0})});
+  const {id}=await ytApi('/api/yt/clip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:vsrc,start:s0,end:e0})});
   const j=await ytJob(id,j=>{YT.busy[i]=j.step||'Baixando…';const e=$('ytm'+i);if(e)e.textContent=YT.busy[i]});
   const r=await fetch('/api/yt/file?id='+j.file);if(!r.ok)throw new Error('Não consegui buscar o corte pronto.');
   const bl=await r.blob();YT.files[i]={blob:bl,url:URL.createObjectURL(bl),pad:c.start-s0,dur:c.end-c.start};
@@ -92,14 +93,15 @@ function ytSetTime(i,which,v){const t=ytP(v);if(isNaN(t)){ytCuts();return}const 
  if(which==='start')c.start=Math.max(0,Math.min(c.end-3,t));else c.end=Math.max(c.start+3,Math.min(YT.d.meta.duration||1e9,t));
  if(YT.files[i]){URL.revokeObjectURL(YT.files[i].url);delete YT.files[i]}
  c.text=YT.d.transcript.filter(x=>x[1]>c.start&&x[0]<c.end).map(x=>x[2]).join(' ').slice(0,1200);ytCuts()}
+function ytUpload(f){return new Promise((ok,bad)=>{const x=new XMLHttpRequest();x.open('PUT','/api/yt/upload?name='+encodeURIComponent(f.name));x.setRequestHeader('Content-Type',f.type||'application/octet-stream');
+   x.upload.onprogress=e=>{if(e.lengthComputable)ytSt('Enviando o arquivo… '+Math.round(e.loaded/e.total*100)+'% ('+Math.round(e.loaded/1048576)+' de '+Math.round(e.total/1048576)+' MB)')};
+   x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status===200?ok(j):bad(new Error(j.error||(x.status===413?'O arquivo é grande demais para este servidor.':'Falha no envio ('+x.status+').')))};
+   x.onerror=()=>bad(new Error('A conexão caiu durante o envio.'));x.send(f)})}
 async function ytFile(){
  const f=$('ytf').files[0];if(!f){ytSt('Escolha o arquivo do vídeo.',true);return}
  $('ytfg').disabled=true;$('ytgo').disabled=true;$('ytv').hidden=true;$('ytc').hidden=true;$('ytx').hidden=true;
  try{
-  const up=await new Promise((ok,bad)=>{const x=new XMLHttpRequest();x.open('PUT','/api/yt/upload?name='+encodeURIComponent(f.name));x.setRequestHeader('Content-Type',f.type||'application/octet-stream');
-   x.upload.onprogress=e=>{if(e.lengthComputable)ytSt('Enviando o arquivo… '+Math.round(e.loaded/e.total*100)+'% ('+Math.round(e.loaded/1048576)+' de '+Math.round(e.total/1048576)+' MB)')};
-   x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status===200?ok(j):bad(new Error(j.error||(x.status===413?'O arquivo é grande demais para este servidor.':'Falha no envio ('+x.status+').')))};
-   x.onerror=()=>bad(new Error('A conexão caiu durante o envio.'));x.send(f)});
+  const up=await ytUpload(f);
   const {id}=await ytApi('/api/yt/analyze-file',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fid:up.id,name:f.name})});
   const j=await ytJob(id,j=>ytSt(j.step||'Analisando…'));
   YT.d=j.result;YT.sel=new Set();YT.files={};YT.busy={};ytRender();
@@ -107,6 +109,15 @@ async function ytFile(){
  }catch(e){ytSt(e.message,true)}finally{$('ytfg').disabled=false;$('ytgo').disabled=!(YT.info&&YT.info.ytdlp)}
 }
 $('ytfg').onclick=ytFile;
+$('ytab').onclick=async()=>{const f=$('ytaf').files[0];if(!f){ytSt('Escolha o arquivo do vídeo.',true);return}
+ $('ytab').disabled=true;try{const up=await ytUpload(f);YT.fid=up.id;YT.files={};ytCuts();$('ytatth').textContent='Arquivo anexado: os cortes serão gerados dele.';ytSt('Arquivo anexado. Já pode gerar os cortes.')}catch(e){ytSt(e.message,true)}finally{$('ytab').disabled=false}};
+async function ytFromHash(){
+ const id=location.hash.slice('#yt-job='.length);history.replaceState(null,'',location.pathname+location.search);
+ if(!/^[a-f0-9]{16}$/.test(id))return;
+ show('yt');ytEnter();$('ytv').hidden=true;$('ytc').hidden=true;$('ytx').hidden=true;ytSt('Vídeo recebido da extensão. Analisando…');
+ try{const j=await ytJob(id,j=>ytSt(j.step||'Analisando…'));YT.d=j.result;YT.sel=new Set();YT.files={};YT.busy={};ytRender();
+  ytSt(YT.d.origem==='ia'?'Pronto: '+YT.d.clips.length+' cortes sugeridos pela IA.':'Pronto: cortes sugeridos pelas pausas da fala'+(YT.d.iaErro?' (a IA falhou: '+YT.d.iaErro+')':'')+'.')}catch(e){ytSt(e.message,true)}}
+if(/^#yt-job=/.test(location.hash))ytFromHash();
 $('ytgo').onclick=ytAnalyze;$('ytu').addEventListener('keydown',e=>{if(e.key==='Enter')ytAnalyze()});
 $('ytt').addEventListener('click',e=>{const b=e.target.closest('.yttp');if(b)ytPlay(Number(b.dataset.t))});
 $('ytxt').addEventListener('click',e=>{const r=e.target.closest('.ytr');if(r)ytPlay(Number(r.dataset.t))});
