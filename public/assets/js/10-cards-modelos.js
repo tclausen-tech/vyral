@@ -10,7 +10,7 @@ const MODELS={
  m10:{H:[1350]},
  m11:{H:[1350]},
  m12:{H:[1350]},
- m13:{H:[1080]}
+ m13:{H:[1080,1350]}
 };
 const S=[{el:null,video:false},{el:null,video:false},{el:null,video:false}];
 const cvs=[0,1,2,3].map(n=>document.createElement('canvas'));
@@ -55,7 +55,7 @@ function boxes0(){
   if(lay==='side'){const w=(W-g)/2;return [{x:0,y:top,w,h:Hh},{x:w+g,y:top,w,h:Hh},null]}
   if(lay==='stack'){const h=(Hh-g)/2;return [{x:0,y:top,w:W,h},{x:0,y:top+h+g,w:W,h},null]}
   return [{x:0,y:top,w:W,h:Hh},null,null]}
- if(m==='m13'){const W=1080,top=200,Hh=808,g=6;
+ if(m==='m13'){const W=1080,top=(typeof C13!=='undefined'&&C13.HD)||200,Hh=H-top-72,g=6;
   if(lay==='side'){const w=(W-g)/2;return [{x:0,y:top,w,h:Hh},{x:w+g,y:top,w,h:Hh},null]}
   if(lay==='stack'){const h=(Hh-g)/2;return [{x:0,y:top,w:W,h},{x:0,y:top+h+g,w:W,h},null]}
   return [{x:0,y:top,w:W,h:Hh},null,null]}
