@@ -58,6 +58,19 @@ if(typeof document!=='undefined'){
  C13.logo0=document.querySelector('#card .c13logo').getAttribute('src');
  $('c13lf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{document.querySelector('#card .c13logo').setAttribute('src',r.result);$('c13lr').style.display='';render()};r.readAsDataURL(f)});
  $('c13lr').onclick=()=>{document.querySelector('#card .c13logo').setAttribute('src',C13.logo0);$('c13lr').style.display='none';$('c13lf').value='';render()};
+ /* igual ao modelo Tweet: cola o link, o texto do tweet vira o Título e as fotos/vídeo entram nos slots (1 = tela cheia, 2 = lado a lado) */
+ $('c13go').onclick=async()=>{
+  const st=$('c13st'),url=$('c13url').value.trim();if(!url){st.textContent='Cole o link do tweet.';return}
+  st.textContent='Buscando…';$('c13go').disabled=true;
+  try{
+   const j=await tweetFetch(url);let msg='Pronto!';
+   if(j.text){$('ttl').value=j.text.replace(/https?:\/\/\S+/g,'').replace(/\s*\n\s*/g,' ').replace(/\s{2,}/g,' ').trim();msg+=' Título preenchido com o texto do tweet.'}
+   if($('c13au').checked&&(j.name||j.handle))$('cat').value=(j.name||j.handle).slice(0,40);
+   const mm=await tweetMedia(j,st);msg+=mm||' Esse tweet não tem fotos nem vídeo: use as do passo "Fotos".';
+   st.textContent=msg;render();
+  }catch(e){st.textContent='Erro: '+e.message+' Você pode preencher à mão.'}
+  $('c13go').disabled=false;
+ };
  Promise.all([document.fonts.load('600 20px Montserrat'),document.fonts.load('700 20px Montserrat')]).then(()=>render()).catch(()=>{});
 }
 if(typeof module!=='undefined')module.exports={c13Words,c13Greedy};
