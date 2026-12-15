@@ -65,6 +65,21 @@ const wait = async (id) => { for (let i = 0; i < 400; i++) { const j = yt.getJob
   const w = await wait(yt.startAnalyze('https://youtu.be/SEMLEGENDA1')); global.fetch = realFetch; delete process.env.GROQ_API_KEY;
   assert.strictEqual(w.status, 'ok', w.error); assert.strictEqual(wcalls, 1); assert.strictEqual(wlang, 'pt'); assert.strictEqual(w.result.meta.lang, 'transcrito do áudio');
   assert.strictEqual(w.result.transcript.length, 14); assert.ok(w.result.clips.length >= 1);
+  // arquivo enviado: grava, transcreve (Whisper simulado), analisa e corta direto do arquivo
+  const mp4 = path.join(tmp, 'live.mp4');
+  assert.strictEqual(spawnSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'testsrc=duration=75:size=320x180:rate=10', '-f', 'lavfi', '-i', 'sine=frequency=300:duration=75', '-pix_fmt', 'yuv420p', '-shortest', mp4]).status, 0);
+  const mkReq = (hdr) => { const r = fs.createReadStream(mp4); r.headers = hdr; return r; };
+  await assert.rejects(yt.saveUpload(mkReq({ 'content-type': 'application/pdf' }), 'x.pdf', 1e9), /Formato não suportado/);
+  await assert.rejects(yt.saveUpload(mkReq({ 'content-type': 'video/mp4', 'content-length': '999999999' }), 'x.mp4', 1000), /passa de/);
+  const up = await yt.saveUpload(mkReq({ 'content-type': 'video/mp4' }), 'Live do pastor.mp4', 1e9); assert.ok(/^f[a-f0-9]{16}$/.test(up.id) && yt.srcFile(up.id));
+  assert.strictEqual(yt.srcFile('../../etc/passwd'), null); assert.ok(Math.abs((await yt.probeDuration(yt.srcFile(up.id))) - 75) < 1.5);
+  process.env.GROQ_API_KEY = 'gsk_teste'; const rf2 = global.fetch;
+  global.fetch = async (u, o) => { if (!/\/audio\/transcriptions$/.test(String(u))) return rf2(u, o); const seg = []; for (let i = 0; i < 14; i++) seg.push({ start: i * 5, end: i * 5 + 4.5, text: ' Trecho ' + i + '. ', no_speech_prob: 0.01 }); return new Response(JSON.stringify({ segments: seg }), { status: 200 }); };
+  const fa = await wait(yt.startAnalyzeFile(up.id, 'Live do pastor.mp4')); global.fetch = rf2; delete process.env.GROQ_API_KEY;
+  assert.strictEqual(fa.status, 'ok', fa.error); assert.strictEqual(fa.result.meta.source, 'file'); assert.strictEqual(fa.result.meta.title, 'Live do pastor'); assert.ok(fa.result.meta.duration > 70 && fa.result.clips.length >= 1);
+  const fc = await wait(yt.startClip(up.id, 10, 50)); assert.strictEqual(fc.status, 'ok', fc.error);
+  const pr = spawnSync('ffmpeg', ['-i', yt.clipFile(fc.file), '-f', 'null', '-'], { encoding: 'utf8' }); assert.ok(/Video: h264/.test(pr.stderr) && /Audio: aac/.test(pr.stderr) && /Duration: 00:00:(39|40)/.test(pr.stderr), 'corte de ~40 s com áudio');
+  assert.throws(() => yt.startClip('fffffffffffffffff', 0, 50), /expirou/);
   assert.throws(() => yt.startAnalyze('https://exemplo.com/x'), /link do YouTube/);
   // gerar corte (baixa só o trecho, converte com ffmpeg)
   assert.throws(() => yt.startClip('id inválido!', 0, 50), /inválido/); assert.throws(() => yt.startClip('ABCDEFGHIJK', 0, 1000), /entre 3 e 300/);
