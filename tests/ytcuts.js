@@ -8,11 +8,11 @@ const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process')
 const a=process.argv.slice(2),url=a[a.length-1],id=url.split('v=')[1],o=a[a.indexOf('-o')+1];
 if(a.includes('--version')){console.log('2026.12.12');process.exit(0)}
 if(id==='BLOQUEADO11'){console.error("ERROR: [youtube] Sign in to confirm you're not a bot");process.exit(1)}
-if(a.includes('--write-subs')){
+if(a.includes('--write-subs')||a.includes('--print')){
   if(id==='SEMLEGENDA1'){console.log(JSON.stringify({id,title:'Sem legenda',duration:300,live_status:'not_live'}));process.exit(0)}
   if(id==='AOVIVO00001'){console.log(JSON.stringify({id,title:'Live',duration:0,live_status:'is_live'}));process.exit(0)}
   const ev=[];for(let i=0;i<100;i++)ev.push({tStartMs:i*3000,dDurationMs:2800,segs:[{utf8:'Frase número '+i+(i%4===3?'.':'')+'\\n'}]});
-  fs.writeFileSync(o.replace('%(ext)s','pt.json3').replace('%(id)s',id),JSON.stringify({events:ev}));
+  if(a.includes('--write-subs'))fs.writeFileSync(o.replace('%(ext)s','pt.json3').replace('%(id)s',id),JSON.stringify({events:ev}));
   console.log(JSON.stringify({id,title:'Vídeo de teste',duration:300,channel:'Canal',thumbnail:'https://x/t.jpg',live_status:'not_live',chapters:id==='COMCAPITULO'?[{start_time:0,title:'Abertura'},{start_time:120,title:'Debate'}]:null}));process.exit(0)}
 if(a.includes('-x')){const r=spawnSync('ffmpeg',['-y','-f','lavfi','-i','sine=frequency=300:duration=70',o.replace('%(ext)s','mp3')]);process.exit(r.status)}\nconst r=spawnSync('ffmpeg',['-y','-f','lavfi','-i','testsrc=duration=2:size=320x180:rate=15','-pix_fmt','yuv420p',o]);process.exit(r.status)
 `, { mode: 0o755 });
