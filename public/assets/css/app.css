@@ -318,3 +318,5 @@ button:disabled{opacity:.45;cursor:wait}
 .ytptag{font:700 10.5px 'Space Grotesk',sans-serif;letter-spacing:.09em;color:#1a1200;background:#ffc933;border-radius:6px;padding:3px 8px;align-self:flex-start}
 .acc{flex-basis:100%;margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px}
 .accs b{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.accg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:5px}.accg label{display:flex;gap:6px;align-items:center;font-size:13px;margin:0}.accg input{width:auto}
+.ytor{font-size:12px;color:var(--mut);text-align:center;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+.ytplay video{position:absolute;inset:0;width:100%;height:100%;background:#000}

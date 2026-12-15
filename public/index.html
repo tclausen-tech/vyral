@@ -193,12 +193,14 @@
   <div class="blk">
    <div class="bh"><h3>Link do YouTube</h3></div>
    <div class="bt" style="flex-wrap:nowrap"><input type="text" id="ytu" placeholder="Cole o link de uma live ou vídeo do YouTube"><button id="ytgo">Analisar</button></div>
+   <div class="ytor">ou envie o arquivo do vídeo (sem depender do YouTube)</div>
+   <div class="bt" style="flex-wrap:nowrap"><input type="file" id="ytf" accept="video/*,audio/*,.mkv,.mov,.mp4,.webm,.mp3,.m4a"><button id="ytfg" class="sec">Enviar e analisar</button></div>
    <div class="hint" id="yts">A IA lê a transcrição, marca os tópicos e sugere os melhores cortes de 30 s a 3 min, com estrelas para os de maior chance de viralizar, cobrindo o vídeo inteiro. O vídeo só é baixado quando você pedir o corte.</div>
    <div class="hint" id="ytsys" style="color:var(--volt)"></div>
   </div>
   <div class="blk" id="ytv" hidden>
    <div class="ytvh"><img id="ytth" alt=""><div><b id="ytti"></b><div class="hint" id="ytch"></div></div></div>
-   <div class="ytplay"><iframe id="ytp" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+   <div class="ytplay"><video id="ytvid" controls playsinline hidden></video><iframe id="ytp" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
    <div id="ytre" class="ytre"></div>
    <div class="bh"><h3>Tópicos</h3></div><div id="ytt" class="ytts"></div>
   </div>
