@@ -20,18 +20,27 @@ function renderC13(){
  const vf=q('.c13vf');vf.style.display=cv?'':'none';vf.style.left=Math.round(255+cw+11)+'px';
  // título: o NAVEGADOR escolhe as quebras (texto corrido, text-wrap:pretty, como no modelo Tweet); depois cada linha vira uma linha fixa,
  // para que o JPG exportado fique idêntico à prévia (emoji e fontes não mexem mais no espaçamento).
- const z=(Number($('c13s').value)||100)/100,fs=C13.FS*z,pitch=C13.PITCH*z;
- const box=q('.c13tt');box.innerHTML='';box.style.cssText='top:'+Math.round(C13.T0-(pitch-fs)/2)+'px;font-size:'+fs.toFixed(2)+'px;line-height:'+pitch.toFixed(1)+'px';
- const all=[];
- curly($('ttl').value).replace(/\s+$/,'').split('\n').forEach((ln,i)=>{
-  if(i)box.appendChild(document.createTextNode('\n'));
-  c13Words(ln).forEach((w,k)=>{if(k)box.appendChild(document.createTextNode(/^[\d.,%]+[\p{L}%]*$/u.test(w.t)?'\u00A0':' '));const sp=document.createElement('span');sp.textContent=w.t;if(w.b)sp.className='b';box.appendChild(sp);all.push({w,sp})});
- });
- const rows=[];let last=-1e9;
- all.forEach(({w,sp})=>{const t=sp.getBoundingClientRect().top;if(!rows.length||t-last>pitch*.45){rows.push([]);last=t}rows[rows.length-1].push(w)});
- box.style.cssText='top:'+Math.round(C13.T0-(pitch-fs)/2)+'px;font-size:'+fs.toFixed(2)+'px;line-height:'+pitch.toFixed(1)+'px;white-space:pre';box.innerHTML='';
- rows.forEach((ws,i)=>{const d=document.createElement('div');d.className='c13l';d.style.top=(i*pitch).toFixed(1)+'px';
-  ws.forEach((w,k)=>{if(k)d.appendChild(document.createTextNode(' '));if(w.b){const sp=document.createElement('span');sp.className='b';sp.textContent=w.t;d.appendChild(sp)}else d.appendChild(document.createTextNode(w.t))});box.appendChild(d)});
+ const z=(Number($('c13s').value)||100)/100,pitch=C13.PITCH*z,box=q('.c13tt'),src=curly($('ttl').value).replace(/\s+$/,'');
+ /* REGRA: o texto nunca chega perto da borda direita. O limite é a coluna x=970 (≥110 px de folga); se uma linha passar, a largura de quebra diminui e refaz. */
+ const MAXW=C13.MAXW;let fs=C13.FS*z,rows=[],wflow=MAXW;
+ for(let tent=0;tent<8;tent++){
+  const top='top:'+Math.round(C13.T0-(pitch-fs)/2)+'px;font-size:'+fs.toFixed(2)+'px;line-height:'+pitch.toFixed(1)+'px';
+  box.innerHTML='';box.style.cssText=top+';width:'+wflow+'px';
+  const all=[];
+  src.split('\n').forEach((ln,i)=>{
+   if(i)box.appendChild(document.createTextNode('\n'));
+   c13Words(ln).forEach((w,k)=>{if(k)box.appendChild(document.createTextNode(/^[\d.,%]+[\p{L}%]*$/u.test(w.t)?'\u00A0':' '));const sp=document.createElement('span');sp.textContent=w.t;if(w.b)sp.className='b';box.appendChild(sp);all.push({w,sp})});
+  });
+  rows=[];let last=-1e9;
+  all.forEach(({w,sp})=>{const t=sp.getBoundingClientRect().top;if(!rows.length||t-last>pitch*.45){rows.push([]);last=t}rows[rows.length-1].push(w)});
+  box.style.cssText=top+';white-space:pre';box.innerHTML='';
+  rows.forEach((ws,i)=>{const d=document.createElement('div');d.className='c13l';d.style.top=(i*pitch).toFixed(1)+'px';
+   ws.forEach((w,k)=>{if(k)d.appendChild(document.createTextNode(' '));if(w.b){const sp=document.createElement('span');sp.className='b';sp.textContent=w.t;d.appendChild(sp)}else d.appendChild(document.createTextNode(w.t))});box.appendChild(d)});
+  const mx=Math.max(0,...[...box.children].map(d=>d.getBoundingClientRect().width/(C13.scale()||1)));
+  if(mx<=MAXW+.5)break;
+  if(rows.some(r=>r.length===1)&&tent>=3){fs=fs*MAXW/mx*.98}      // uma palavra sozinha maior que o limite: só aí a fonte diminui
+  else wflow=Math.max(300,Math.floor(wflow-(mx-MAXW)-6));
+ }
  const nL=Math.max(1,rows.length);
  // faixa verde: 200 px com até 2 linhas; cada linha a mais empurra tudo para baixo
  const HD=Math.max(200,Math.round(parseFloat(box.style.top)+nL*pitch+18)),H=curH();C13.HD=HD;
@@ -44,7 +53,8 @@ function renderC13(){
  dv.style.cssText=lay==='one'?'display:none':lay==='stack'?'display:block;left:0;top:'+Math.round(HD+(ah-6)/2)+'px;width:1080px;height:6px':'display:block;left:537px;top:'+HD+'px;width:6px;height:'+ah+'px';
  q('.c13site').textContent=$('c13site').value.trim();
 }
-C13.T0=76;
+C13.T0=76;C13.MAXW=783;   // 970 - 187
+C13.scale=()=>{const c=document.querySelector('#card');return c?c.getBoundingClientRect().width/c.offsetWidth:1};
 if(typeof document!=='undefined'){
  ['ttl','cat','c13site','c13s'].forEach(i=>$(i).addEventListener('input',render));$('lay').addEventListener('change',render);
  C13.logo0=document.querySelector('#card .c13logo').getAttribute('src');
