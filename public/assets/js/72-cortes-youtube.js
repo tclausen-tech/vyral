@@ -13,7 +13,6 @@ async function ytEnter(){
   if(!i.ffmpeg)w.push('Sem ffmpeg no servidor: o envio de arquivo não funciona.');
   if(i.ytdlp&&!i.ffmpeg)w.push('Sem ffmpeg: os cortes saem sem conversão.');
   if(i.ytdlp&&!i.ai)w.push('Sem IA configurada: os cortes serão sugeridos só pelas pausas da fala.');
-  if(i.ytdlp&&i.cookies&&i.cookies.set)w.push('Cookies do YouTube configurados: '+i.cookies.youtube+' do youtube.com'+(i.cookies.login?', conta logada':', SEM conta logada')+(i.cookies.expired?', '+i.cookies.expired+' vencidos':'')+'.');
   if(i.ytdlp&&!i.audio)w.push('Para vídeos sem legenda no YouTube, configure GROQ_API_KEY (gratuita) para transcrever pelo áudio.');
   $('ytsys').textContent=w.join(' ');$('ytgo').disabled=!i.ytdlp}catch(e){$('ytsys').textContent=''}
 }
