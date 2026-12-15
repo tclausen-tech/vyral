@@ -18,15 +18,23 @@ function renderC13(){
  const cat=q('.c13cat'),cv=($('cat').value||'').trim();cat.textContent=cv;
  const cw=cv?c13W(cv,C13.CATFS,true):0;
  const vf=q('.c13vf');vf.style.display=cv?'':'none';vf.style.left=Math.round(255+cw+11)+'px';
- // título: texto corrido normal (quebra do próprio navegador, com text-wrap:pretty, igual ao modelo Tweet); Enter força uma quebra
+ // título: o NAVEGADOR escolhe as quebras (texto corrido, text-wrap:pretty, como no modelo Tweet); depois cada linha vira uma linha fixa,
+ // para que o JPG exportado fique idêntico à prévia (emoji e fontes não mexem mais no espaçamento).
  const z=(Number($('c13s').value)||100)/100,fs=C13.FS*z,pitch=C13.PITCH*z;
  const box=q('.c13tt');box.innerHTML='';box.style.cssText='top:'+Math.round(C13.T0-(pitch-fs)/2)+'px;font-size:'+fs.toFixed(2)+'px;line-height:'+pitch.toFixed(1)+'px';
+ const all=[];
  curly($('ttl').value).replace(/\s+$/,'').split('\n').forEach((ln,i)=>{
   if(i)box.appendChild(document.createTextNode('\n'));
-  c13Words(ln).forEach((w,k)=>{if(k)box.appendChild(document.createTextNode(' '));if(w.b){const sp=document.createElement('span');sp.className='b';sp.textContent=w.t;box.appendChild(sp)}else box.appendChild(document.createTextNode(w.t))});
+  c13Words(ln).forEach((w,k)=>{if(k)box.appendChild(document.createTextNode(/^[\d.,%]+[\p{L}%]*$/u.test(w.t)?'\u00A0':' '));const sp=document.createElement('span');sp.textContent=w.t;if(w.b)sp.className='b';box.appendChild(sp);all.push({w,sp})});
  });
+ const rows=[];let last=-1e9;
+ all.forEach(({w,sp})=>{const t=sp.getBoundingClientRect().top;if(!rows.length||t-last>pitch*.45){rows.push([]);last=t}rows[rows.length-1].push(w)});
+ box.style.cssText='top:'+Math.round(C13.T0-(pitch-fs)/2)+'px;font-size:'+fs.toFixed(2)+'px;line-height:'+pitch.toFixed(1)+'px;white-space:pre';box.innerHTML='';
+ rows.forEach((ws,i)=>{const d=document.createElement('div');d.className='c13l';d.style.top=(i*pitch).toFixed(1)+'px';
+  ws.forEach((w,k)=>{if(k)d.appendChild(document.createTextNode(' '));if(w.b){const sp=document.createElement('span');sp.className='b';sp.textContent=w.t;d.appendChild(sp)}else d.appendChild(document.createTextNode(w.t))});box.appendChild(d)});
+ const nL=Math.max(1,rows.length);
  // faixa verde: 200 px com até 2 linhas; cada linha a mais empurra tudo para baixo
- const HD=Math.max(200,Math.round(parseFloat(box.style.top)+box.offsetHeight+18)),H=curH();C13.HD=HD;
+ const HD=Math.max(200,Math.round(parseFloat(box.style.top)+nL*pitch+18)),H=curH();C13.HD=HD;
  const hd=q('.c13hd');hd.style.height=HD+'px';const sv=q('.c13svg');sv.setAttribute('height',HD);sv.setAttribute('viewBox','0 0 1080 '+HD);
  const sh=sv.children;sh[0].setAttribute('height',HD);sh[1].setAttribute('points','1080,'+(HD-61)+' 1080,'+HD+' 486,'+HD);sh[2].setAttribute('points','0,0 200,0 '+(200-.3*HD).toFixed(1)+','+HD+' 0,'+HD);
  q('.c13logo').style.top=Math.round(41+(HD-200)/2)+'px';
