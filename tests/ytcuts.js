@@ -80,6 +80,12 @@ const wait = async (id) => { for (let i = 0; i < 400; i++) { const j = yt.getJob
   const fc = await wait(yt.startClip(up.id, 10, 50)); assert.strictEqual(fc.status, 'ok', fc.error);
   const pr = spawnSync('ffmpeg', ['-i', yt.clipFile(fc.file), '-f', 'null', '-'], { encoding: 'utf8' }); assert.ok(/Video: h264/.test(pr.stderr) && /Audio: aac/.test(pr.stderr) && /Duration: 00:00:(39|40)/.test(pr.stderr), 'corte de ~40 s com áudio');
   assert.throws(() => yt.startClip('fffffffffffffffff', 0, 50), /expirou/);
+  // transcrição enviada pela extensão do Chrome
+  const cuesX = []; for (let i = 0; i < 40; i++) cuesX.push([i * 4, i * 4 + 5, 'Trecho da extensão ' + i + '.']);   // fim sobreposto é ajustado
+  const im = await wait(yt.startImport({ id: 'EXTENSAO001', title: 'Vídeo da extensão', channel: 'Canal X', duration: 160, cues: cuesX }));
+  assert.strictEqual(im.status, 'ok', im.error); assert.strictEqual(im.result.meta.thumb, 'https://i.ytimg.com/vi/EXTENSAO001/hqdefault.jpg'); assert.strictEqual(im.result.transcript.length, 40); assert.ok(im.result.transcript[0][1] <= 4.001);
+  assert.ok(im.result.clips.length >= 1 && im.result.clips.every((x) => x.dur >= 30 && x.dur <= 180));
+  assert.throws(() => yt.startImport({ id: 'curto', cues: cuesX }), /inválido/); assert.throws(() => yt.startImport({ id: 'EXTENSAO002', cues: [[0, 1, 'a']] }), /não trouxe a transcrição/);
   assert.throws(() => yt.startAnalyze('https://exemplo.com/x'), /link do YouTube/);
   // gerar corte (baixa só o trecho, converte com ffmpeg)
   assert.throws(() => yt.startClip('id inválido!', 0, 50), /inválido/); assert.throws(() => yt.startClip('ABCDEFGHIJK', 0, 1000), /entre 3 e 300/);

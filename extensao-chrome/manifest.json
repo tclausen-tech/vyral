@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "VYRAL – Enviar vídeo do YouTube",
+  "description": "Pega a transcrição do vídeo aberto no YouTube e manda para o seu VYRAL achar os cortes.",
+  "version": "1.0.0",
+  "action": { "default_title": "Enviar para o VYRAL", "default_popup": "popup.html" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"]
+}
