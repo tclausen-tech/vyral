@@ -48,3 +48,16 @@ assert.ok(r2.lines.some((l) => l.map((w) => w.t).join(' ').includes('R$ 2 bilhõ
 const r3 = c12Lines([[{ t: 'Metrô' }, { t: 'abre' }], [{ t: 'licitação' }]], m12);
 assert.strictEqual(r3.lines.length, 2, 'm12: Enter força quebra');
 console.log('  ok  manchete itálica: 3 linhas equilibradas, reduz fonte em título longo, Enter força quebra');
+
+// BeeSports (m13): destaque por ** ou MAIÚSCULAS, quebra gulosa em ≤2 linhas
+{
+  const { c13Words, c13Greedy } = require('../public/assets/js/19-modelo-beesports.js');
+  const w = c13Words('O novo Resident Evil te deu **hype** ou DECEPÇÃO? Sim');
+  assert.deepStrictEqual(w.filter((x) => x.b).map((x) => x.t), ['hype', 'DECEPÇÃO?']);
+  assert.ok(!w.some((x) => /\*/.test(x.t)) && !c13Words('A NBA 3x').find((x) => x.t === 'A').b && c13Words('NBA').every((x) => x.b));
+  const { d11Units } = require('../public/assets/js/17a-diagramacao-texto.js'), U = d11Units(c13Words('O novo Resident Evil te deu HYPE ou DECEPÇÃO?'));
+  const wd = U.map((u) => u.ws.reduce((a, x) => a + x.t.length * 20, 0)), br = c13Greedy(U, wd, 10, 760, 2);
+  assert.ok(br && br.length === 2, 'cabe em 2 linhas'); assert.strictEqual(U[br[0][1] - 1].ws.slice(-1)[0].t, 'HYPE', 'a 1ª linha é enchida até HYPE como no exemplo');
+  assert.strictEqual(c13Greedy(U, wd, 10, 200, 2), null, 'não cabe em 2 linhas → reduzir a fonte');
+  console.log('  ok  BeeSports: destaque e quebra de linhas');
+}

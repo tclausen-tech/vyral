@@ -9,7 +9,8 @@ const MODELS={
  m9:{H:[1350,1080]},
  m10:{H:[1350]},
  m11:{H:[1350]},
- m12:{H:[1350]}
+ m12:{H:[1350]},
+ m13:{H:[1080]}
 };
 const S=[{el:null,video:false},{el:null,video:false},{el:null,video:false}];
 const cvs=[0,1,2,3].map(n=>document.createElement('canvas'));
@@ -51,6 +52,10 @@ function boxes(){const r=boxes0();while(r.length<4)r.push(null);return r}
 function boxes0(){
  const m=$('mdl').value,H=curH(),lay=$('lay').value;
  if(m==='m9'){const W=1080,g=6,top=(typeof TW9!=='undefined'&&TW9.h)||260,Hh=H-top;
+  if(lay==='side'){const w=(W-g)/2;return [{x:0,y:top,w,h:Hh},{x:w+g,y:top,w,h:Hh},null]}
+  if(lay==='stack'){const h=(Hh-g)/2;return [{x:0,y:top,w:W,h},{x:0,y:top+h+g,w:W,h},null]}
+  return [{x:0,y:top,w:W,h:Hh},null,null]}
+ if(m==='m13'){const W=1080,top=200,Hh=808,g=6;
   if(lay==='side'){const w=(W-g)/2;return [{x:0,y:top,w,h:Hh},{x:w+g,y:top,w,h:Hh},null]}
   if(lay==='stack'){const h=(Hh-g)/2;return [{x:0,y:top,w:W,h},{x:0,y:top+h+g,w:W,h},null]}
   return [{x:0,y:top,w:W,h:Hh},null,null]}
@@ -131,7 +136,7 @@ function render(){
  $('catw').style.display=(m==='m5'||m==='m6'||m==='m9'||m==='m12')?'none':'';
  $('all').style.display=(S[0].video||S[1].video||S[2].video)?'':'none';
  const ci=document.querySelector('.circ');if(ci)ci.style.top=(547+(H-1080)/2+(HDR.top-181)/2)+'px';
- renderAbs();typeof renderGt==="function"&&renderGt();typeof renderC11==="function"&&renderC11();typeof renderC12==="function"&&renderC12();typeof renderC10==="function"&&renderC10();typeof renderTweet==="function"&&renderTweet();typeof renderTwx==="function"&&renderTwx();drawAll();fit();
+ renderAbs();typeof renderGt==="function"&&renderGt();typeof renderC11==="function"&&renderC11();typeof renderC12==="function"&&renderC12();typeof renderC13==="function"&&renderC13();typeof renderC10==="function"&&renderC10();typeof renderTweet==="function"&&renderTweet();typeof renderTwx==="function"&&renderTwx();drawAll();fit();
 }
 function load(n,f){
  if(S[n].el&&S[n].video){S[n].el.pause()}
