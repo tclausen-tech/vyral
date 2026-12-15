@@ -321,3 +321,22 @@ button:disabled{opacity:.45;cursor:wait}
 .ytor{font-size:12px;color:var(--mut);text-align:center;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.06em}
 .ytplay video{position:absolute;inset:0;width:100%;height:100%;background:#000}
 .ytatt{border:1px dashed var(--bd);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+
+/* ---- modelo BeeSports (m13) ---- */
+#card[data-m="m13"] .s13{display:var(--d,block)!important}
+#card .c13hd{left:0;top:0;width:1080px;height:200px}
+#card .c13svg{position:absolute;left:0;top:0}
+#card .c13logo{left:29px;top:41px;width:115px;height:115px}
+#card .c13sir{left:200px;top:24px;width:39px;height:46px}
+#card .c13cat{left:255px;top:30px;white-space:pre;line-height:1;font:700 36.8px/1 Montserrat,Arial,sans-serif;color:#DEFF54}
+#card .c13vf{left:573px;top:33px;width:28px;height:28px}
+#card .c13tt{left:0;top:0;width:1080px;height:1px}
+#card .c13tt .c13l{position:absolute;left:187px;white-space:pre;line-height:1;color:#fff;font-family:Montserrat,Arial,sans-serif;font-weight:600}
+#card .c13tt .c13l span{position:static}
+#card .c13tt .c13l .b{font-weight:700;color:#DEFF54}
+#card .c13div{background:#E2FF44}
+#card .c13ft{left:0;top:1008px;width:1080px;height:72px;background:#000}
+#card .c13ft *{position:absolute}
+#card .c13seta{left:20px;top:20px;width:33px;height:33px}
+#card .c13like{left:1023px;top:16px;width:36px;height:34px}
+#card .c13site{left:65px;top:20px;letter-spacing:.88px;white-space:pre;font:600 29.2px/1 Montserrat,Arial,sans-serif;color:#fff}
