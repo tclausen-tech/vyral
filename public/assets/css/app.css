@@ -330,10 +330,9 @@ button:disabled{opacity:.45;cursor:wait}
 #card .c13sir{left:200px;top:24px;width:39px;height:46px}
 #card .c13cat{left:255px;top:30px;white-space:pre;line-height:1;font:700 36.8px/1 Montserrat,Arial,sans-serif;color:#DEFF54}
 #card .c13vf{left:573px;top:33px;width:28px;height:28px}
-#card .c13tt{left:0;top:0;width:1080px;height:1px}
-#card .c13tt .c13l{position:absolute;left:187px;white-space:pre;line-height:1;color:#fff;font-family:Montserrat,Arial,sans-serif;font-weight:600}
-#card .c13tt .c13l span{position:static}
-#card .c13tt .c13l .b{font-weight:700;color:#DEFF54}
+#card .c13tt{left:187px;width:810px;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty;color:#fff;font-family:Montserrat,Arial,sans-serif;font-weight:600}
+#card .c13tt *{position:static}
+#card .c13tt .b{font-weight:700;color:#DEFF54}
 #card .c13div{background:#E2FF44}
 #card .c13ft{left:0;top:1008px;width:1080px;height:72px;background:#000}
 #card .c13ft *{position:absolute}
