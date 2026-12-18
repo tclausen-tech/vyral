@@ -34,7 +34,7 @@ if (process.argv.includes('--check')) {   // node server.js --check  (ou: npm ru
 }
 // confere se todos os arquivos do projeto subiram (erro comum ao enviar para o GitHub: a pasta lib/ ou public/ ficar de fora)
 {
-  const need = ['lib/store.js', 'lib/jobs.js', 'lib/media.js', 'lib/news.js', 'lib/ai.js', 'lib/auth.js', 'lib/http.js', 'lib/xsource.js', 'lib/articles.js', 'lib/tweet.js', 'lib/ytcuts.js', 'lib/publer.js', 'lib/check.js', 'public/index.html', 'public/assets/css/app.css', 'public/assets/js/00-base-navegacao.js'];
+  const need = ['lib/store.js', 'lib/jobs.js', 'lib/media.js', 'lib/news.js', 'lib/ai.js', 'lib/auth.js', 'lib/http.js', 'lib/xsource.js', 'lib/articles.js', 'lib/tweet.js', 'lib/ytcuts.js', 'lib/publer.js', 'lib/clickup.js', 'lib/clickup-page.js', 'lib/check.js', 'public/index.html', 'public/assets/css/app.css', 'public/assets/js/00-base-navegacao.js'];
   const miss = need.filter((f) => !fs.existsSync(path.join(__dirname, f)));
   if (miss.length) {
     console.error('\nERRO: faltam arquivos do projeto nesta pasta (' + __dirname + '):\n  - ' + miss.join('\n  - ') + '\nIsso acontece quando as pastas "lib" e/ou "public" não foram enviadas ao GitHub. Envie o projeto completo (as pastas lib e public ficam ao lado do server.js) e faça o deploy de novo.\n');
@@ -51,6 +51,8 @@ const auth = require('./lib/auth');
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
 const research = require('./lib/research');
+const clickup = require('./lib/clickup');
+const clickupPage = require('./lib/clickup-page');
 const render = require('./lib/render');
 
 const send = (res, code, obj) => {
@@ -66,10 +68,14 @@ function authed(req) {
   const s = Buffer.from(b, 'base64').toString(), i = s.indexOf(':');
   return i >= 0 && safeEq(s.slice(0, i), USER) && safeEq(s.slice(i + 1), PASS);
 }
-async function readJson(req, limit = 1e6) {
+async function readRaw(req, limit = 1e6) {
   let n = 0; const chunks = [];
   for await (const c of req) { n += c.length; if (n > limit) throw new Error('Pedido grande demais.'); chunks.push(c); }
-  try { return JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { throw new Error('JSON inválido.'); }
+  return Buffer.concat(chunks);
+}
+async function readJson(req, limit = 1e6) {
+  const raw = await readRaw(req, limit);
+  try { return JSON.parse(raw.toString() || '{}'); } catch { throw new Error('JSON inválido.'); }
 }
 // serve arquivo com suporte a Range (a Meta e o TikTok podem pedir o vídeo em partes)
 function serveFile(req, res, file, mime, extra = {}) {
@@ -125,11 +131,17 @@ async function handle(req, res) {
   // Para hospedagens que "dormem" o app: um cron externo (cron-job.org, UptimeRobot...) chama /cron/<CRON_KEY> a cada 5 min.
   // Isso acorda o app, publica o que estiver agendado e verifica os perfis do X.
   if (process.env.CRON_KEY && p === '/cron/' + process.env.CRON_KEY) { jobs.tick(); news.checkNow(); return send(res, 200, { ok: true, at: new Date().toISOString() }); }
+  // ClickUp avisa aqui quando um card muda de status (conferido pela assinatura do webhook, não pelo login)
+  if (m === 'POST' && p === '/webhooks/clickup') {
+    let raw; try { raw = await readRaw(req, 1e6); } catch (e) { return send(res, 413, { error: e.message }); }
+    const r = clickup.webhook(raw, req.headers['x-signature']);
+    return send(res, r.code, r.body);
+  }
   let mm;
   // ---- login por e-mail e senha ----
   const sameOrigin = () => { const o = req.headers.origin; if (!o) return true; try { return new URL(o).host === req.headers.host; } catch { return false; } };
   if (m === 'GET' && p === '/login') {
-    if (auth.fromReq(req)) { res.writeHead(302, { Location: '/' }); return res.end(); }
+    if (auth.fromReq(req)) { const nx = u.searchParams.get('next') || ''; res.writeHead(302, { Location: /^\/confirmar\/[a-f0-9]{32}$/.test(nx) ? nx : '/' }); return res.end(); }
     res.setHeader('X-Frame-Options', 'DENY');
     return serveFile(req, res, path.join(__dirname, 'public', 'login.html'), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
   }
@@ -151,6 +163,7 @@ async function handle(req, res) {
   else if (authed(req)) req.user = { id: 'senha', name: 'Acesso por senha', role: 'admin', status: 'ativo', viaPassword: true };
   else {
     if (m === 'GET' && (p === '/' || p === '/index.html')) { res.writeHead(302, { Location: '/login' }); return res.end(); }
+    if (m === 'GET' && /^\/confirmar\/[a-f0-9]{32}$/.test(p)) { res.writeHead(302, { Location: '/login?next=' + encodeURIComponent(p) }); return res.end(); }
     return send(res, 401, { error: 'Entre com o seu e-mail e senha.', login: true });
   }
 
@@ -159,6 +172,20 @@ async function handle(req, res) {
     const MENU = [[/^\/api\/yt\//, 'yt'], [/^\/api\/news\//, 'news'], [/^\/api\/(publer|publish)/, 'pub'], [/^\/api\/(research|ai\/content)/, 'content'], [/^\/api\/(users|jobs)/, '#admin']];
     const hit = MENU.find(([re]) => re.test(p));
     if (hit && !(hit[1] !== '#admin' && req.user.menus.includes(hit[1]))) return send(res, 403, { error: 'Seu acesso não inclui esta área.' });
+  }
+
+  // ---- confirmação dos cards do ClickUp: nada vai para a Publer sem o clique em Confirmar ----
+  if ((mm = p.match(/^\/confirmar\/([a-f0-9]{32})$/)) && (m === 'GET' || m === 'POST')) {
+    if (auth.restricted(req.user) && !req.user.menus.includes('pub')) return send(res, 403, { error: 'Seu acesso não inclui esta área.' });
+    const html = (code, body) => { res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; img-src https:; media-src https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'" }); res.end(body); };
+    try {
+      if (m === 'GET') return html(200, clickupPage.page(await clickup.preview(mm[1]), mm[1], clickup.fmtWhen));
+      if (!sameOrigin()) return html(403, clickupPage.done({ error: 'Origem não permitida.' }, clickup.fmtWhen));
+      const f = new URLSearchParams((await readRaw(req, 20e3)).toString()), who = req.user.name || req.user.email || 'alguém';
+      if (f.get('action') === 'cancel') { const r = await clickup.cancel(mm[1], who); return html(r.error ? 409 : 200, clickupPage.done(r.error ? r : { cancelled: true }, clickup.fmtWhen)); }
+      if (f.get('action') === 'confirm') { const r = await clickup.confirm(mm[1], String(f.get('fp') || ''), who); return html(r.error ? 409 : 200, clickupPage.done(r, clickup.fmtWhen)); }
+      return html(400, clickupPage.done({ error: 'Ação desconhecida.' }, clickup.fmtWhen));
+    } catch (e) { return html(500, clickupPage.done({ error: 'Não consegui falar com o ClickUp agora: ' + e.message }, clickup.fmtWhen)); }
   }
 
   // ---- páginas ----
@@ -200,6 +227,13 @@ async function handle(req, res) {
       const job = jobs.create(body);
       if (body.inboxId) news.markJob(String(body.inboxId), job.id);
       return send(res, 200, job);
+    }
+
+    // ---- ponte ClickUp → Publer (só administrador) ----
+    if (p === '/api/clickup' || p === '/api/clickup/webhook') {
+      if (req.user.role !== 'admin') return send(res, 403, { error: 'Só administradores acessam a ligação com o ClickUp.' });
+      if (m === 'GET' && p === '/api/clickup') return send(res, 200, clickup.status());
+      if (m === 'POST' && p === '/api/clickup/webhook') { await clickup.ensureWebhook(true); return send(res, 200, clickup.status()); }
     }
 
     // ---- conta e equipe ----
@@ -303,6 +337,7 @@ if (typeof fetch !== 'function') { console.error('Este servidor precisa de Node.
 server.requestTimeout = 30 * 60 * 1000;
 server.listen(PORT, process.env.HOST || undefined, () => {
   jobs.startScheduler();
+  clickup.start(jobs);
   news.start((id) => jobs.list().find((j) => j.id === id));
   require('./lib/check').run().then((r) => { console.log('--- conferência da configuração ---'); require('./lib/check').print(r); }).catch(() => {});
   console.log(`VYRAL em ${process.env.BASE_URL} (porta ${PORT})${jobs.MOCK ? ' — MODO SIMULAÇÃO, nada é publicado de verdade' : ''}`);

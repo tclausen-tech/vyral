@@ -162,6 +162,18 @@ Ao adicionar um perfil você escolhe quantas publicações antigas importar (0 a
 * O texto das publicações é tratado como não confiável: a IA é instruída a ignorar instruções escritas dentro dele, e a mídia só é
   baixada dos servidores do X.
 
+## Agendar pelo ClickUp (pasta Clientes)
+Quando um card de cliente vai para **agendados**, o VYRAL agenda o post na Publer na data e hora do card. Em **publicar agora**, sai na hora.
+Antes de enviar, o card recebe um link **Confirmar publicação**. Ele abre uma página do VYRAL (precisa estar logado) com a arte, a legenda,
+a data e as contas. Só depois do clique em **Confirmar** o post vai para a Publer. **Cancelar** limpa o card e o devolve para "aprovado".
+
+O que o card precisa ter: cliente, "16 - Legenda final", "14 - Plataformas" (Instagram e/ou Facebook), data de entrega (para agendar) e a arte anexada
+(uma imagem, as imagens do carrossel com nomes 01, 02... ou um vídeo). Se faltar algo, o card vai para "corrigir" com o motivo no comentário.
+
+Para ligar: no `.env`, `CLICKUP_TOKEN`, `CLICKUP_CLIENTES` (ex.: `{"ABS":["Foco Mercado"]}`, com o nome da conta como aparece na Publer)
+e `BASE_URL` com https. O webhook do ClickUp é cadastrado sozinho ao iniciar. As contas do cliente precisam estar conectadas na Publer.
+Só os clientes listados em `CLICKUP_CLIENTES` são tocados.
+
 ## 9. Arquivos
 O mapa completo (onde mexer para cada coisa) está em **`docs/CEREBRO.md`**. Resumo:
 

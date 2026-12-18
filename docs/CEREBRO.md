@@ -27,6 +27,7 @@ data/               (criada sozinha) dados do sistema. Em hospedagem, use DATA_D
 | Exportar JPG/MP4 | `js/11-cards-exportacao.js` (modo rápido no servidor + gravação como reserva) e `lib/render.js` (ffmpeg) |
 | Modelo Foco Mercado / Rosa Neon / JAMAP | `js/12-…`, `js/13-…` e `js/17-modelo-foco-manchete.js` (JAMAP = m11, 1080×1350, medidas do PSD; `**trecho**` do título vira bloco amarelo) e `js/15-modelo-tweet.js` (Tweet = m9; dados via `POST /api/tweet`, `lib/tweet.js`) e `js/16-modelo-foco-azul.js` (Foco Mercado Azul = m10, 1080×1350: foto no topo até 960 px, degradê azul-marinho, colunista, chapéu = campo Categoria) |
 | Publicar (Publer) | `js/30-publicar.js` + `lib/publer.js` + `lib/jobs.js` |
+| Agendar pelo ClickUp (pasta Clientes) | `lib/clickup.js` (webhook, conferência do card, envio à Publer) + `lib/clickup-page.js` (página `/confirmar/<código>`); teste em `tests/clickup.js` |
 | Notícias capturadas, aprovação | `js/40-noticias.js` + `lib/news.js` + `lib/xsource.js` (posts do X) + `lib/articles.js` (links de notícia colados) |
 | Avisos (som e alerta) | `js/41-avisos.js` |
 | Piloto automático | `js/50-piloto-automatico.js` (+ `lib/vision.js`, `lib/clean.js`) |
@@ -43,6 +44,7 @@ Os `.js` de `assets/js` são scripts clássicos que **compartilham as mesmas var
 1. **Notícia → card → rede**: `xsource` captura → `news` baixa mídia, `clean` tira assinatura do texto, IA reescreve → você aprova → (manual) card → Publicar, ou (piloto) `apOne` monta o card sozinho e publica.
 2. **Piloto inteligente**: antes de montar, `vision` olha a foto. Assinatura de outra página no rodapé → corta de baixo. Imagem poluída → a notícia volta para **Pendentes** com o aviso "Revisar:" e o piloto segue para a próxima.
 3. **Pesquisa na internet**: Gemini pesquisa (Google Search) → `research` abre as fontes (via `safefetch`, protegido contra SSRF), pega `og:image` ≥ 500 px → IA escreve manchete/categoria/legenda → você confere → "Montar card".
+4. **ClickUp → Publer**: card vai para "agendados" ou "publicar agora" → webhook `POST /webhooks/clickup` (assinatura conferida) → `clickup.prepare` confere legenda, data, anexos e contas e põe no card um link `/confirmar/<código>` → alguém logado confere e clica em Confirmar → `clickup.execute` envia à Publer e atualiza o card (Na fila / Publicado / Erro, link, comentário). Cancelar limpa o card e volta para "aprovado". Nada vai para a Publer sem o clique.
 
 ## Exportação de vídeo (duas rotas)
 1. **Rápida (padrão)**: o navegador manda as camadas do card (PNG) e os vídeos; `lib/render.js` monta o MP4 com ffmpeg, mais rápido que o tempo do vídeo, sem buffering e sem precisar da aba aberta. Precisa de ffmpeg no servidor (o `Dockerfile` já instala).
