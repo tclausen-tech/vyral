@@ -23,7 +23,7 @@ function c14Lines(paras,fs0,W,measure){
  return{lines:[[]],fs,sc:fs/fs0};
 }
 function renderC14(){
- const m=$('mdl').value;$('c14w').style.display=m==='m14'?'flex':'none';
+ const m=$('mdl').value;$('c14w').style.display=m==='m14'?'flex':'none';const ew=$('endcw');if(ew)ew.style.display=m==='m14'?'none':'flex';
  if(m!=='m14'){C14.last=m;return}
  if(C14.last!=='m14'){C14.last='m14';$('lay').value='one';$('lay').dispatchEvent(new Event('change'));return}   // ao escolher o modelo: foto de fundo única
  const card=$('card'),$q=s=>card.querySelector(s);
