@@ -16,14 +16,15 @@ async function ytEnter(){
   if(i.ytdlp&&!i.audio&&!i.gemini)w.push('Para vídeos sem legenda no YouTube, configure GROQ_API_KEY (gratuita) para transcrever pelo áudio.');
   $('ytsys').textContent=w.join(' ');$('ytgo').disabled=!(i.ytdlp||i.gemini)}catch(e){$('ytsys').textContent=''}
 }
-async function ytAnalyze(){
+async function ytAnalyze(refazer){refazer=refazer===true;
  const url=$('ytu').value.trim();if(!url){ytSt('Cole o link do vídeo ou da live.',true);return}
  $('ytgo').disabled=true;$('ytv').hidden=true;$('ytc').hidden=true;$('ytx').hidden=true;ytSt('Enviando o link…');
  try{
-  const {id}=await ytApi('/api/yt/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+  const {id}=await ytApi('/api/yt/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,refazer})});
   const j=await ytJob(id,j=>ytSt(j.step||'Analisando…'));
   YT.d=j.result;YT.sel=new Set();YT.files={};YT.busy={};ytRender();
-  ytSt(YT.d.origem==='ia'?'Pronto: '+YT.d.clips.length+' cortes sugeridos pela IA.':'Pronto: cortes sugeridos pelas pausas da fala'+(YT.d.iaErro?' (a IA falhou: '+YT.d.iaErro+')':'')+'.')
+  $('ytrf').hidden=!YT.d.cached;
+  ytSt(YT.d.cached?'Análise salva: '+YT.d.clips.length+' cortes (já feita antes, abriu na hora).':YT.d.origem!=='pausas'?'Pronto: '+YT.d.clips.length+' cortes sugeridos pela IA.':'Pronto: cortes sugeridos pelas pausas da fala'+(YT.d.iaErro?' (a IA falhou: '+YT.d.iaErro+')':'')+'.')
  }catch(e){ytSt(e.message,true)}finally{$('ytgo').disabled=!(YT.info&&(YT.info.ytdlp||YT.info.gemini))}
 }
 let ytStop=null;
@@ -118,7 +119,7 @@ async function ytFromHash(){
  try{const j=await ytJob(id,j=>ytSt(j.step||'Analisando…'));YT.d=j.result;YT.sel=new Set();YT.files={};YT.busy={};ytRender();
   ytSt(YT.d.origem==='ia'?'Pronto: '+YT.d.clips.length+' cortes sugeridos pela IA.':'Pronto: cortes sugeridos pelas pausas da fala'+(YT.d.iaErro?' (a IA falhou: '+YT.d.iaErro+')':'')+'.')}catch(e){ytSt(e.message,true)}}
 if(/^#yt-job=/.test(location.hash))ytFromHash();
-$('ytgo').onclick=ytAnalyze;$('ytu').addEventListener('keydown',e=>{if(e.key==='Enter')ytAnalyze()});
+$('ytgo').onclick=()=>ytAnalyze();$('ytrf').onclick=()=>ytAnalyze(true);$('ytu').addEventListener('keydown',e=>{if(e.key==='Enter')ytAnalyze()});
 $('ytt').addEventListener('click',e=>{const b=e.target.closest('.yttp');if(b)ytPlay(Number(b.dataset.t))});
 $('ytxt').addEventListener('click',e=>{const r=e.target.closest('.ytr');if(r)ytPlay(Number(r.dataset.t))});
 $('ytq').addEventListener('input',()=>{const q=$('ytq').value.trim().toLowerCase();$('ytxt').querySelectorAll('.ytr').forEach(r=>{r.hidden=!!q&&!r.textContent.toLowerCase().includes(q)})});

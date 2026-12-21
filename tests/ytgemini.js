@@ -23,6 +23,7 @@ const srv = http.createServer((req, res) => {
   });
   function fm(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 });
+const wait2 = async (y, id) => { for (let i = 0; i < 600; i++) { const j = y.getJob(id); if (j.status !== 'run') return j; await new Promise((r) => setTimeout(r, 30)); } throw new Error('tempo esgotado'); };
 srv.listen(0, async () => {
   process.env.GEMINI_API_BASE = 'http://127.0.0.1:' + srv.address().port;
   const yt = require('../lib/ytcuts'), g = require('../lib/ytgemini');
@@ -42,9 +43,20 @@ srv.listen(0, async () => {
     assert.strictEqual(d.resumo, 'Resumo do Gemini.'); assert.strictEqual(d.transcript.length, 0); assert.ok(d.topics.length >= 3);
     // segunda vez: cache
     const n = reqs.length; const again = await wait(yt.startAnalyze('https://youtu.be/ABCDEFGHIJK')); assert.strictEqual(again.status, 'ok'); assert.strictEqual(reqs.length, n);
+    // análise salva em disco: "reinicia" o servidor (módulo novo) e o mesmo link abre na hora, sem chamar o Gemini
+    delete require.cache[require.resolve('../lib/ytcuts')]; delete require.cache[require.resolve('../lib/ytgemini')];
+    const yt2 = require('../lib/ytcuts'), n2 = reqs.length;
+    const disk = await wait2(yt2, yt2.startAnalyze('https://youtu.be/ABCDEFGHIJK')); assert.strictEqual(disk.status, 'ok'); assert.strictEqual(reqs.length, n2, 'veio do disco'); assert.strictEqual(disk.result.cached, true); assert.strictEqual(disk.result.clips.length, d.clips.length);
+    const redo = await wait2(yt2, yt2.startAnalyze('https://youtu.be/ABCDEFGHIJK', true)); assert.strictEqual(redo.status, 'ok'); assert.ok(reqs.length > n2, 'refazer ignora o salvo');
+    // nada de fornecedor nas mensagens do cliente
+    assert.strictEqual(yt2.neutral('O Gemini pediu um instante; tentando de novo'), 'A IA pediu um instante; tentando de novo');
+    assert.ok(!/Gemini|Groq|OpenAI|Whisper|yt-dlp/i.test(yt2.neutral('A transcrição (Groq) falhou; O Gemini está limitando; do Whisper')));
+    assert.ok(!/Gemini|GROQ|chave/i.test(yt2.clientSafe('A chave do Gemini foi recusada (403). Confira GEMINI_API_KEY.')));
+    assert.strictEqual(yt2.clientSafe('Essa live ainda está no ar (ou não começou). Volte quando ela terminar.'), 'Essa live ainda está no ar (ou não começou). Volte quando ela terminar.');
+    assert.ok(!/Gemini/.test(yt2.clientSafe('O Gemini não conseguiu abrir este vídeo. Ele precisa ser público.')));
     // chave recusada
-    process.env.GEMINI_API_BASE = 'http://127.0.0.1:1'; const bad = await wait(yt.startAnalyze('https://youtu.be/ZZZZZZZZZZZ')); assert.strictEqual(bad.status, 'erro'); assert.ok(/Gemini/.test(bad.error), bad.error);
-    console.log('  ok  cortes do YouTube pelo Gemini: fatias, deslocamento, 30 s–3 min, cache e erro');
+    process.env.GEMINI_API_BASE = 'http://127.0.0.1:1'; const bad = await wait2(yt2, yt2.startAnalyze('https://youtu.be/ZZZZZZZZZZZ')); assert.strictEqual(bad.status, 'erro'); assert.ok(/Gemini/.test(bad.error), bad.error);
+    console.log('  ok  cortes do YouTube pelo Gemini: fatias, deslocamento, 30 s–3 min, cache em disco e mensagens neutras');
     srv.close(); process.exit(0);
   } catch (e) { console.error(e); process.exit(1); }
 });
