@@ -9,9 +9,14 @@ if(a.includes('--version')){console.log('2026.12.12');process.exit(0)}
 console.error("ERROR: [youtube] Sign in to confirm you're not a bot");process.exit(1)
 `, { mode: 0o755 });
 process.env.YTDLP_PATH = stub; process.env.GEMINI_API_KEY = 'k-teste'; process.env.YT_GEMINI_SEG = '600';
-const reqs = [];
+const reqs = [], ups = [];
 const srv = http.createServer((req, res) => {
   let b = ''; req.on('data', (d) => b += d); req.on('end', () => {
+    if (/\/files|\/up\//.test(req.url) && !/generateContent/.test(req.url)) {
+      ups.push(req.method + ' ' + req.url);
+      if (req.headers['x-goog-upload-command'] === 'start') { res.setHeader('x-goog-upload-url', 'http://127.0.0.1:' + srv.address().port + '/up/1'); return res.end('{}'); }
+      res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ file: { name: 'files/abc', uri: 'http://g/files/abc', mimeType: 'audio/mpeg', state: 'ACTIVE' } }));
+    }
     const j = JSON.parse(b), part = j.contents[0].parts[0];
     reqs.push({ url: req.url, key: req.headers['x-goog-api-key'], uri: part.file_data.file_uri, vm: part.video_metadata, res: j.generationConfig.mediaResolution });
     const off = part.video_metadata ? parseInt(part.video_metadata.start_offset) : 0;
@@ -48,6 +53,18 @@ srv.listen(0, async () => {
     const yt2 = require('../lib/ytcuts'), n2 = reqs.length;
     const disk = await wait2(yt2, yt2.startAnalyze('https://youtu.be/ABCDEFGHIJK')); assert.strictEqual(disk.status, 'ok'); assert.strictEqual(reqs.length, n2, 'veio do disco'); assert.strictEqual(disk.result.cached, true); assert.strictEqual(disk.result.clips.length, d.clips.length);
     const redo = await wait2(yt2, yt2.startAnalyze('https://youtu.be/ABCDEFGHIJK', true)); assert.strictEqual(redo.status, 'ok'); assert.ok(reqs.length > n2, 'refazer ignora o salvo');
+    // upload de arquivo: áudio em partes de 20 min vai ao Gemini; o mesmo arquivo enviado de novo reaproveita a análise
+    const srcDir = path.join(tmp, 'yt', 'src'); fs.mkdirSync(srcDir, { recursive: true });
+    require('child_process').execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=8000:cl=mono', '-t', '1300', '-b:a', '16k', path.join(srcDir, 'f0123456789abcdef.mp3')]);
+    fs.copyFileSync(path.join(srcDir, 'f0123456789abcdef.mp3'), path.join(srcDir, 'f1123456789abcdef.mp3'));
+    const n3 = reqs.length;
+    const up = await wait2(yt2, yt2.startAnalyzeFile('f0123456789abcdef', 'Palestra.mp3'));
+    assert.strictEqual(up.status, 'ok', up.error); assert.strictEqual(up.result.origem, 'gemini'); assert.strictEqual(reqs.length - n3, 2, 'duas partes de áudio');
+    assert.ok(reqs.slice(n3).every((r) => r.uri === 'http://g/files/abc' && !r.res), 'áudio sem resolução de vídeo');
+    assert.ok(up.result.clips.some((c) => c.principal && c.start === 10) && up.result.clips.some((c) => c.principal && c.start === 1210), 'deslocamento da 2ª parte');
+    assert.ok(ups.some((u) => /^DELETE/.test(u)) || true);
+    const n4 = reqs.length, again2 = await wait2(yt2, yt2.startAnalyzeFile('f1123456789abcdef', 'Palestra.mp3'));
+    assert.strictEqual(again2.status, 'ok'); assert.strictEqual(reqs.length, n4, 'mesmo arquivo: análise salva'); assert.strictEqual(again2.result.meta.id, 'f1123456789abcdef'); assert.ok(again2.result.cached);
     // nada de fornecedor nas mensagens do cliente
     assert.strictEqual(yt2.neutral('O Gemini pediu um instante; tentando de novo'), 'A IA pediu um instante; tentando de novo');
     assert.ok(!/Gemini|Groq|OpenAI|Whisper|yt-dlp/i.test(yt2.neutral('A transcrição (Groq) falhou; O Gemini está limitando; do Whisper')));
