@@ -45,7 +45,7 @@ let ME={};
  $('who').textContent=ME.name+(ME.email?' · '+ME.email:'');
  $('n-team').hidden=ME.role!=='admin'||!!ME.viaPassword;applyAccess(ME);
  $('pw').hidden=!!ME.viaPassword;
-}catch(e){}})();
+}catch(e){}finally{document.documentElement.classList.remove('pend')}})();
 $('pw').onclick=async()=>{const cur=prompt('Senha atual:');if(!cur)return;const nw=prompt('Nova senha (mínimo 8 caracteres):');if(!nw)return;
  try{await PJ('/api/me/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:cur,next:nw})});alert('Senha alterada.')}catch(e){alert(e.message)}};
 $('logout').onclick=async()=>{try{await fetch('/logout',{method:'POST'})}catch(e){}location.href='/login'};

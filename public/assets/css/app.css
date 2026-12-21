@@ -362,3 +362,6 @@ button:disabled{opacity:.45;cursor:wait}
 #card .c14pas{left:612px;top:1141px;width:462px;height:563px}
 #card .c14logo{left:160px;top:1528px;width:136px;height:153px}
 #card .c14ln{left:611px;top:1276px;width:2px;height:285px;background:#fff}
+
+/* espera saber quem é o usuário (conta de cliente) antes de mostrar a tela, para não piscar menus/telas que ele não pode ver */
+html.pend body{opacity:0}
