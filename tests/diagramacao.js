@@ -57,3 +57,18 @@ console.log('  ok  manchete itálica: 3 linhas equilibradas, reduz fonte em tít
   assert.ok(!w.some((x) => /\*/.test(x.t)) && !c13Words('A NBA 3x').find((x) => x.t === 'A').b && c13Words('NBA').every((x) => x.b));
   console.log('  ok  BeeSports: destaque por ** e MAIÚSCULAS');
 }
+
+// Pr. Ezequias (m14): linhas ≤ largura, fonte só diminui para palavra gigante, Enter força quebra
+{
+  const { c14Lines } = require('../public/assets/js/20-modelo-pr-ezequias.js');
+  const meas = (t, fs) => t.length * fs * 0.7, P = (s) => s.split('\n').map((p) => p.split(/\s+/).filter(Boolean).map((t) => ({ t })));
+  const a = c14Lines(P('CHEGOU COM O CORPO TOMADO PELA LEPRA E VOLTOU PARA TESTEMUNHAR'), 33, 556, meas);
+  assert.strictEqual(a.sc, 1, 'm14: texto normal não reduz a fonte');
+  assert.ok(a.lines.every((l) => meas(l.map((w) => w.t).join(' '), a.fs) <= 556 + 0.5), 'm14: nenhuma linha passa da largura');
+  assert.ok(a.lines.length >= 3 && a.lines.length <= 4, 'm14: linhas equilibradas: ' + a.lines.length);
+  const b = c14Lines(P('ANTICONSTITUCIONALISSIMAMENTE hoje'), 33, 556, meas);
+  assert.ok(b.sc < 1 && b.lines.every((l) => meas(l.map((w) => w.t).join(' '), b.fs) <= 556 + 0.5), 'm14: palavra gigante reduz só o necessário');
+  assert.strictEqual(c14Lines(P('DEUS\nÉ FIEL'), 33, 556, meas).lines.length, 2, 'm14: Enter força quebra');
+  assert.deepStrictEqual(c14Lines(P(''), 33, 556, meas).lines, [[]], 'm14: título vazio não quebra');
+  console.log('  ok  Pr. Ezequias: quebra balanceada, largura respeitada, Enter força quebra');
+}

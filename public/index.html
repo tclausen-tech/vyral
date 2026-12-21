@@ -37,7 +37,8 @@
   <option value="m10">Foco Mercado Azul – colunista (1080 × 1350)</option>
   <option value="m11">JAMAP (1080 × 1350)</option>
   <option value="m12">Manchete itálica – texto centralizado (1080 × 1350)</option>
-  <option value="m13">BeeSports – faixa verde + 2 fotos (1080 × 1080)</option></select></div>
+  <option value="m13">BeeSports – faixa verde + 2 fotos (1080 × 1080)</option>
+  <option value="m14">Pr. Ezequias Silva – vertical (1080 × 1920)</option></select></div>
  <div id="catw"><label>Categoria</label><input type="text" id="cat" value="Categoria da notícia"></div>
 
  <div id="absw" style="display:none;flex-direction:column;gap:10px">
@@ -89,6 +90,13 @@
   <div><label>Selo vertical em vidro (deixe vazio para esconder)</label><input type="text" id="c11tag" value="jamap.com.br" maxlength="40"></div>
   <div><label>Logo (opcional; o padrão fica no canto superior esquerdo)</label><input type="file" id="c11logo" accept="image/*"></div>
   <div style="display:flex;gap:8px"><button type="button" class="sec" id="c11nl">Esconder logo</button><button type="button" class="sec" id="c11lr" style="display:none">Voltar ao logo padrão</button></div>
+ </div>
+ <div id="c14w" style="display:none;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:10px">
+  <label style="font-weight:700">Pr. Ezequias Silva</label>
+  <div class="hint" style="margin:0">Só vertical (1080 × 1920). A <b>Categoria</b> vira a tarja vermelha e o <b>Título</b> fica embaixo à esquerda, em maiúsculas, centralizado (se tiver mais de 4 linhas, o bloco sobe e a fonte não diminui). A foto ou o vídeo de <b>Fundo</b> ocupa a tela inteira, por trás do degradê.</div>
+  <div><label>@ no meio da tela (vazio = esconde)</label><input type="text" id="c14hd" value="@pr.ezequiassilva" maxlength="40"></div>
+  <div><label>Texto do rodapé</label><input type="text" id="c14rd" value="PR.EZEQUIASILVA OFICIAL!" maxlength="40"></div>
+  <div><label>Tamanho do título</label><input type="range" id="c14s" min="70" max="115" value="100"></div>
  </div>
  <div id="c13w" style="display:none;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:10px">
   <label style="font-weight:700">BeeSports</label>
@@ -198,6 +206,21 @@
   <div class="sx s13 c13tt"></div>
   <div class="sx s13 c13div"></div>
   <div class="sx s13 c13ft"><img class="c13seta" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAhCAYAAABX5MJvAAABbmlDQ1BJQ0MgUHJvZmlsZQAAeJx1kL9LAmEcxj+nRVGWQxERDjdYNChEQTSaDS4SYgZqLXreqeCP4+4kpDVoaRAaopashv6DWoPWgiAogojmxn4tIRevCkrkd3k/PO/7PHzfBxzhglI0+wJQLFlGNBSU44mkPPCGCzejeJhIKaa+HImE6TnfD0jivPeLrN7v/p3hjGoqIA0Ci4puWCAFgPCWpQveA8aVXCoDUh3wGfFEEqQboadb/Co42+JPwUYsugIOkSlnuzjdxUrOKIJjFvAWCxWlvY/4iUstra8BU4AHkyghgsikqZCngIWfPCXo4Ztr+lYpI6NQRqeKQZ4sOSx8yFQwUZHRMFBRKVAVvf/t09QW5lvpriD0v9j2xzQM7EOjZts/J7bdOAXnM1yVOv5yHZa+wFnraN5jcO/AxXVHSx/A5S5MPukpI9WUnIBD0+D9HEYSMHYHQxutrtr3nD1CbBvCt3B4BDMauDd/Af+IaAklGbxNAAAC4UlEQVR4Xr2YW4hNURjHfzMuUW5TyiWXvEzSPKwXlzJLIplyiUiJkubFZZQHL6YMNR6UQpmQkihKKeVBzUxSluSW1osYxQMNLy4puTP678457Tmzz56193H86tSZ01rf/u1vfXuvb03dwMAAoXhsA7AcWALMA6YA44HvwAfgOfAQ6DW4vtC4dSESHrsI2AesAUYHBn8MnAQuGdzPtDmpEh47CzgBrA+8cBIvgN0G110pRkUJj10HnAcmVSEQR1nZZ3A/yuMlSnjsXuD4P7p4nB5l1eC+xH8cIuGxO4FTNRAo0gusjmekPn4xj10KdNVQQKwAjiVmwmMnAE+B6TWWKLLK4G7oj3gmDv5HAdHlsdHjHkl47DRgV44M3ARagANA6rsggTnA9ngmWoExGSV+Axv0/BvcYWBjDpG2uMSWjAKiDhhZnGdw13OINHlsU73HzgDm5pDQUl4orqvIKdKiQAtyCJQqHLhapch8pbMxUOIJ8KjC2LWSiS+Nx6pG9NuoYeI3SmLyMIPEfaDZ4H4FjC0tjce2A0eHmdOg5SgVVwp3sgjEuB0gPU4S3wIGbips68F4rJ6ePQETPisLbwMGzgReemw/kNSKtRvc5WKcgoA2wa0Bsfsl8SxgoBgBqMkpZ38FgR2Bcfu0HPeAP4ETyjlkcEcSMhAqIFy9wX3SlxwSX4HOKgV0893FXfRiDgntNbM1L1YDWTIg1JW/iTorjx2rwgOmZpR5DdENqBvXUSArKw2up9Teeazu4nTWKFVwy+CWaX68qTkL3K0iaBbU6KqXjShJGJyKZDPwLku0nLTFT2iDGl2De6VOGKLKrxWdBqfzTIlBEsLgtFlprd7XwKLD4DrK46adwPR2vFKo/Gr5CLQa3LWkQEMyUaSwNM0Q9YF560R96Dl1bpUERMVMxCm8R7ZB9FlY6C/T0EanDe2Mwen9k0qQRJmQmqDFhb5UR4WJED1ySrn+P/HA4EI3xYi/dC3ZEDaCZvoAAAAASUVORK5CYII="><div class="c13site"></div><img class="c13like" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAiCAYAAAA3WXuFAAABbmlDQ1BJQ0MgUHJvZmlsZQAAeJx1kL9LAmEcxj+nRVGWQxERDjdYNChEQTSaDS4SYgZqLXreqeCP4+4kpDVoaRAaopashv6DWoPWgiAogojmxn4tIRevCkrkd3k/PO/7PHzfBxzhglI0+wJQLFlGNBSU44mkPPCGCzejeJhIKaa+HImE6TnfD0jivPeLrN7v/p3hjGoqIA0Ci4puWCAFgPCWpQveA8aVXCoDUh3wGfFEEqQboadb/Co42+JPwUYsugIOkSlnuzjdxUrOKIJjFvAWCxWlvY/4iUstra8BU4AHkyghgsikqZCngIWfPCXo4Ztr+lYpI6NQRqeKQZ4sOSx8yFQwUZHRMFBRKVAVvf/t09QW5lvpriD0v9j2xzQM7EOjZts/J7bdOAXnM1yVOv5yHZa+wFnraN5jcO/AxXVHSx/A5S5MPukpI9WUnIBD0+D9HEYSMHYHQxutrtr3nD1CbBvCt3B4BDMauDd/Af+IaAklGbxNAAACL0lEQVR4Xs2XzetNQRjHP9e7JKS8lFAW3hYmZaGMbMhLrPT7C5SFvYUkyoYNZWFl47eVhZRSXjKyZCxESkleIqKEUK6+xznce7lzZ05zzs9nee+ZeT7nmefMPNPpdrvkwGNnAJeArcBz4JDBjafOPSl1QIAdpYxYApzz2FWp8+cUWjcQfCpw8H8SEns9dlqKVM4MrfxH4NnAxokSWj4k8JrWhTx2LjBzSGDVUjS5lmxbIOLraBvIJnQgEPR+q0IeuwHYPCToe+Bxq0LA0UDAOwb3ozUhj1Xt7AwEvJkiIzp1zzKPnQ7cheBnfQJ4FCGlLN4yuKede91NOnemRAx6Z3Af9ZzHdoAzECzmVL4BYxJ6BSyKGP0E2ALF21wF1kaMSeWl9qF5kaNWAMeABQ3JiPkSUi3EMjn2wZocj6mdpvkKqJE7b3BOGXrTdMQRaIUsFDVaHB3PRo1oAbUuRyqhpLOmQbT9FBm63WCQWL4DpyqhK0Ceq0c6ak0kYgzuWiFkcPrxRvpcWVgIRZv7sJqtatDOZpm+HvuAXYNCF3stJ4BlfUJlz5J8h8qE9kElpOB3T21wl3v/aIEHwMmyoHXA9wuV7AdetCAjlmrLMfyR6cuQMLi3wB7gcwtS+rrGPXZWb6y/rkEGpy5wN/ClBak5wOKgUJmp68B24MOA1KfMkq46VCuCPbXHqim7UKzmL9aXE6gYJVwXFbE+otMG1/eSI5t8j9VV+DCw2uDG6hrE8hOS3nekKlcgBwAAAABJRU5ErkJggg=="></div>
+  <div class="sx s14 c14gr"></div>
+  <img class="sx s14 c14fr" alt="" src="/assets/img/ez/moldura.png">
+  <img class="sx s14 c14rod" alt="" src="/assets/img/ez/rodape.png">
+  <div class="sx s14 c14hd"></div>
+  <div class="sx s14 c14siga">SIGA</div>
+  <div class="sx s14 c14fh"></div>
+  <img class="sx s14 c14ig" alt="" src="/assets/img/ez/ico-ig.png">
+  <img class="sx s14 c14fb" alt="" src="/assets/img/ez/ico-fb.png">
+  <img class="sx s14 c14yt" alt="" src="/assets/img/ez/ico-yt.png">
+  <img class="sx s14 c14as" alt="" src="/assets/img/ez/assinatura.png">
+  <div class="sx s14 c14pill"></div>
+  <div class="sx s14 c14tt"></div>
+  <img class="sx s14 c14pas" alt="" src="/assets/img/ez/pastor.png">
+  <img class="sx s14 c14logo" alt="" src="/assets/img/ez/logo.png">
+  <div class="sx s14 c14ln"></div>
   
   </div>
  </div></div></div>
@@ -355,6 +378,7 @@
 <script src="/assets/js/17-modelo-foco-manchete.js"></script>
 <script src="/assets/js/18-modelo-manchete-italico.js"></script>
 <script src="/assets/js/19-modelo-beesports.js"></script>
+<script src="/assets/js/20-modelo-pr-ezequias.js"></script>
 <script src="/assets/js/21-midia-corte-video.js"></script>
 <script src="/assets/js/22-midia-pb.js"></script>
 <script src="/assets/js/30-publicar.js"></script>
