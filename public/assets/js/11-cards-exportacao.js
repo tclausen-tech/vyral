@@ -46,7 +46,7 @@ async function exportVideoRec(){
  try{
   st('Preparando…');
   let ec=null;
-  if($('endc').checked){
+  if($('endc').checked&&$('mdl').value!=='m14'){
    try{if(!window.EC_URL){const r=await fetch('/endcard.mp4');if(!r.ok)throw new Error('endcard');window.EC_URL=URL.createObjectURL(await r.blob())}
     ec=document.createElement('video');ec.src=window.EC_URL;ec.preload='auto';ec.playsInline=true;
     await new Promise((res,rej)=>{ec.oncanplaythrough=res;ec.onerror=()=>rej(new Error('endcard'));setTimeout(res,8000)});
@@ -132,7 +132,7 @@ async function exportVideoFast(){
   layers_.push({file:fileId,mask:maskId,x:b.x,y:b.y,w:b.w,h:b.h,dw,dh,ox:(b.w-dw)*px,oy:(b.h-dh)*py,bw,t0:s.t0||0,dur:dur({s,n}),full:full({s,n})});
  }
  const over5=$('mdl').value==='m5'&&S[0].video?OVER_SECS:0;
- const r=await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({H,still:stillId,over:overId,overUntil:over5,endcard:$('endc').checked,layers:layers_})});
+ const r=await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({H,still:stillId,over:overId,overUntil:over5,endcard:$('endc').checked&&$('mdl').value!=='m14',layers:layers_})});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'O servidor recusou a montagem.');
  for(;;){await new Promise(r=>setTimeout(r,700));const p=await PJ('/api/render/'+j.id);
   if(p.status==='erro')throw new Error(p.error||'Falha ao montar o vídeo.');
