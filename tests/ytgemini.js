@@ -1,0 +1,50 @@
+// Cortes do YouTube pelo Gemini (assiste ao link): servidor Gemini de mentira, yt-dlp bloqueado.
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ytg-'));
+process.env.DATA_DIR = tmp;
+const stub = path.join(tmp, 'yt-dlp-fake.js');
+fs.writeFileSync(stub, `#!/usr/bin/env node
+const a=process.argv.slice(2);
+if(a.includes('--version')){console.log('2026.12.12');process.exit(0)}
+console.error("ERROR: [youtube] Sign in to confirm you're not a bot");process.exit(1)
+`, { mode: 0o755 });
+process.env.YTDLP_PATH = stub; process.env.GEMINI_API_KEY = 'k-teste'; process.env.YT_GEMINI_SEG = '600';
+const reqs = [];
+const srv = http.createServer((req, res) => {
+  let b = ''; req.on('data', (d) => b += d); req.on('end', () => {
+    const j = JSON.parse(b), part = j.contents[0].parts[0];
+    reqs.push({ url: req.url, key: req.headers['x-goog-api-key'], uri: part.file_data.file_uri, vm: part.video_metadata, res: j.generationConfig.mediaResolution });
+    const off = part.video_metadata ? parseInt(part.video_metadata.start_offset) : 0;
+    const d = { titulo_video: 'Vídeo longo', duracao: '25:00', resumo: 'Resumo do Gemini.', topicos: [{ inicio: fm(off + 5), titulo: 'Assunto ' + off }],
+      cortes: [{ inicio: fm(off + 10), fim: fm(off + 100), principal: true, titulo: 'Principal ' + off, gancho: 'g', nota: 9, motivo: 'm', texto: 'fala do corte' },
+        { inicio: fm(off + 200), fim: fm(off + 215), titulo: 'Curto ' + off, nota: 7 }, { inicio: fm(off + 300), fim: fm(off + 380), titulo: 'Normal ' + off, nota: 6 }] };
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(d) }] } }] }));
+  });
+  function fm(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+});
+srv.listen(0, async () => {
+  process.env.GEMINI_API_BASE = 'http://127.0.0.1:' + srv.address().port;
+  const yt = require('../lib/ytcuts'), g = require('../lib/ytgemini');
+  const wait = async (id) => { for (let i = 0; i < 600; i++) { const j = yt.getJob(id); if (j.status !== 'run') return j; await new Promise((r) => setTimeout(r, 30)); } throw new Error('tempo esgotado'); };
+  try {
+    assert.ok(g.enabled()); assert.strictEqual(g.parseTime('1:02:03'), 3723); assert.strictEqual(g.parseTime('12:34'), 754); assert.strictEqual(g.parseTime('90'), 90); assert.ok(Number.isNaN(g.parseTime('abc')));
+    // 25 min com fatias de 10 min => 3 chamadas com recorte; yt-dlp bloqueado não impede
+    g.basicMeta = async (id) => ({ id, title: 'Vídeo longo', channel: 'Canal', duration: 1500, thumb: 'x', lang: '', chapters: [] });
+    const j = await wait(yt.startAnalyze('https://youtu.be/ABCDEFGHIJK'));
+    assert.strictEqual(j.status, 'ok', j.error); const d = j.result;
+    assert.strictEqual(d.origem, 'gemini'); assert.strictEqual(reqs.length, 3, 'uma chamada por fatia'); assert.ok(reqs.every((r) => r.key === 'k-teste' && /ABCDEFGHIJK/.test(r.uri) && r.res === 'MEDIA_RESOLUTION_LOW'));
+    assert.deepStrictEqual(reqs.map((r) => r.vm.start_offset).sort(), ['0s', '1200s', '600s']);
+    assert.ok(d.clips.every((c) => c.dur >= 30 && c.dur <= 180), JSON.stringify(d.clips.map((c) => c.dur)));
+    assert.ok(d.clips.some((c) => c.principal && c.title === 'Principal 600' && c.start === 610), 'tempos somados ao deslocamento da fatia');
+    assert.ok(d.clips.some((c) => c.title === 'Curto 0' && c.dur === 30), 'corte curto vira 30 s');
+    assert.ok(d.clips.every((c, i, a) => !i || a[i - 1].start <= c.start), 'ordenados pelo tempo');
+    assert.strictEqual(d.resumo, 'Resumo do Gemini.'); assert.strictEqual(d.transcript.length, 0); assert.ok(d.topics.length >= 3);
+    // segunda vez: cache
+    const n = reqs.length; const again = await wait(yt.startAnalyze('https://youtu.be/ABCDEFGHIJK')); assert.strictEqual(again.status, 'ok'); assert.strictEqual(reqs.length, n);
+    // chave recusada
+    process.env.GEMINI_API_BASE = 'http://127.0.0.1:1'; const bad = await wait(yt.startAnalyze('https://youtu.be/ZZZZZZZZZZZ')); assert.strictEqual(bad.status, 'erro'); assert.ok(/Gemini/.test(bad.error), bad.error);
+    console.log('  ok  cortes do YouTube pelo Gemini: fatias, deslocamento, 30 s–3 min, cache e erro');
+    srv.close(); process.exit(0);
+  } catch (e) { console.error(e); process.exit(1); }
+});
