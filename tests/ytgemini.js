@@ -65,6 +65,11 @@ srv.listen(0, async () => {
     assert.ok(ups.some((u) => /^DELETE/.test(u)) || true);
     const n4 = reqs.length, again2 = await wait2(yt2, yt2.startAnalyzeFile('f1123456789abcdef', 'Palestra.mp3'));
     assert.strictEqual(again2.status, 'ok'); assert.strictEqual(reqs.length, n4, 'mesmo arquivo: análise salva'); assert.strictEqual(again2.result.meta.id, 'f1123456789abcdef'); assert.ok(again2.result.cached);
+    // seleção: só nota >= 7 e no máximo 1 corte a cada ~8 min (mín. 3)
+    const mk = (i, sc) => ({ start: i * 100, end: i * 100 + 60, dur: 60, score: sc, title: 't' + i });
+    const lista = Array.from({ length: 20 }, (_, i) => mk(i, i % 2 ? 9 : 5)), pk = yt2.pick(lista, 1800);
+    assert.ok(pk.length <= 4 && pk.every((c) => c.score >= 7) && pk.every((c, i, a) => !i || a[i - 1].start < c.start), 'poucos e bons: ' + pk.length);
+    assert.strictEqual(yt2.pick([mk(0, 4), mk(1, 3), mk(2, 5), mk(3, 2)], 600).length, 3, 'no mínimo 3 mesmo com notas baixas');
     // nada de fornecedor nas mensagens do cliente
     assert.strictEqual(yt2.neutral('O Gemini pediu um instante; tentando de novo'), 'A IA pediu um instante; tentando de novo');
     assert.ok(!/Gemini|Groq|OpenAI|Whisper|yt-dlp/i.test(yt2.neutral('A transcrição (Groq) falhou; O Gemini está limitando; do Whisper')));

@@ -41,7 +41,7 @@ function renderC14(){
   d.textContent=ws.map(w=>w.t).join(' ');box.appendChild(d)});
  const pill=$q('.c14pill'),cat=($('cat').value||'').trim().toUpperCase();
  pill.textContent=cat;pill.style.visibility=cat?'visible':'hidden';
- if(cat){const w=Math.max(120,c14W(cat,C14.PFS)+2*C14.PAD);pill.style.width=w.toFixed(1)+'px';pill.style.left=(C14.PCX-w/2).toFixed(1)+'px';pill.style.top=(C14.PY+up).toFixed(1)+'px'}
+ if(cat){pill.style.width='auto';pill.style.padding='0 '+C14.PAD+'px';pill.style.boxSizing='border-box';pill.style.minWidth='120px';pill.style.left='0px';pill.style.top=(C14.PY+up).toFixed(1)+'px';const w=pill.offsetWidth||(c14W(cat,C14.PFS)+2*C14.PAD);pill.style.left=(C14.PCX-w/2).toFixed(1)+'px'}
 }
 if(typeof document!=='undefined'){['ttl','cat','c14hd','c14rd','c14s'].forEach(id=>{const e=$(id);e&&e.addEventListener('input',render)});
  Promise.all([document.fonts.load('italic 800 20px Montserrat'),document.fonts.load('italic 900 20px BarlowEz')]).then(()=>render()).catch(()=>{})}
