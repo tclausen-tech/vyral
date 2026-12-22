@@ -54,6 +54,12 @@ const research = require('./lib/research');
 const render = require('./lib/render');
 
 const send = (res, code, obj) => {
+  if (res.cliente && obj && typeof obj === 'object') {   // conta de cliente: nunca mostra erro técnico (cota, chave, servidor, IA...)
+    const cs = require('./lib/ytcuts').clientSafe, KEYS = ['error', 'erro', 'iaErro', 'warning', 'aviso', 'mediaError', 'lastError', 'err'];
+    const limpa = (o, d) => { if (!o || typeof o !== 'object' || d > 4) return o; if (Array.isArray(o)) return o.map((x) => limpa(x, d + 1));
+      const c = {}; for (const k of Object.keys(o)) c[k] = KEYS.includes(k) && typeof o[k] === 'string' ? cs(o[k]) : limpa(o[k], d + 1); return c; };
+    obj = limpa(obj, 0);
+  }
   const b = JSON.stringify(obj);
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(b);
@@ -156,6 +162,7 @@ async function handle(req, res) {
 
   // ---- contas de cliente: só os menus liberados pelo administrador ----
   if (auth.restricted(req.user)) {
+    res.cliente = true;
     const MENU = [[/^\/api\/yt\//, 'yt'], [/^\/api\/news\//, 'news'], [/^\/api\/(publer|publish)/, 'pub'], [/^\/api\/(research|ai\/content)/, 'content'], [/^\/api\/(users|jobs)/, '#admin']];
     const hit = MENU.find(([re]) => re.test(p));
     if (hit && !(hit[1] !== '#admin' && req.user.menus.includes(hit[1]))) return send(res, 403, { error: 'Seu acesso não inclui esta área.' });

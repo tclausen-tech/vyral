@@ -76,6 +76,8 @@ srv.listen(0, async () => {
     assert.ok(!/Gemini|GROQ|chave/i.test(yt2.clientSafe('A chave do Gemini foi recusada (403). Confira GEMINI_API_KEY.')));
     assert.strictEqual(yt2.clientSafe('Essa live ainda está no ar (ou não começou). Volte quando ela terminar.'), 'Essa live ainda está no ar (ou não começou). Volte quando ela terminar.');
     assert.ok(!/Gemini/.test(yt2.clientSafe('O Gemini não conseguiu abrir este vídeo. Ele precisa ser público.')));
+    assert.strictEqual(yt2.clientSafe('A cota diária da IA acabou (plano gratuito). Ative o faturamento no Google AI Studio ou tente amanhã.'), 'Não foi possível concluir agora. Tente novamente em alguns minutos.');
+    assert.ok(!/cota|faturamento|plano|Studio/i.test(yt2.clientSafe('A cota diária do Gemini acabou (plano gratuito).')));
     // chave recusada
     process.env.GEMINI_API_BASE = 'http://127.0.0.1:1'; const bad = await wait2(yt2, yt2.startAnalyze('https://youtu.be/ZZZZZZZZZZZ')); assert.strictEqual(bad.status, 'erro'); assert.ok(/Gemini/.test(bad.error), bad.error);
     console.log('  ok  cortes do YouTube pelo Gemini: fatias, deslocamento, 30 s–3 min, cache em disco e mensagens neutras');
